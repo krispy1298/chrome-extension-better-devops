@@ -13,8 +13,6 @@ function generateManifest() {
   const pkg = readJsonFile("package.json");
   return {
     ...manifest,
-    name: pkg.name,
-    description: pkg.description,
     version: pkg.version,
   };
 }
@@ -41,6 +39,7 @@ export default defineConfig(({ command }) => ({
     webExtension({
       browser: process.env.TARGET || "chrome",
       manifest: generateManifest,
+      additionalInputs: ["src/update.html"],
       watchFilePaths: ["src/**", "manifest.json", "package.json"],
       webExtConfig: {
         startUrl: process.env.START_URL?.split(",") || [
