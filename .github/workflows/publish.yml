@@ -25,14 +25,10 @@ jobs:
         env:
           BUILD_MODE: production
       - name: Compress Directory
-        id: compress
-        uses: somaz94/compress-decompress@v1
-        with:
-          command: compress
-          source: "dist/**"
-          format: zip
-          dest: "./output"
-          destfilename: "result"
+        run: |
+          mkdir -p output
+          cd dist && zip -r ../output/result.zip . -x "*.DS_Store"
+          unzip -l ../output/result.zip
       - name: Upload & release
         uses: mnao305/chrome-extension-upload@v5.0.0
         if: ${{ github.event.release.prerelease == false }}
