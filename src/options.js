@@ -108,8 +108,8 @@ const saveTheme = () => {
     themeElement("themeName").focus();
     return;
   }
+  const id = editingThemeId === "new" ? crypto.randomUUID() : editingThemeId;
   readLatestThemes((latest) => {
-    const id = editingThemeId === "new" ? crypto.randomUUID() : editingThemeId;
     if (mergeThemes(latest.themes).some((theme) => theme.id !== id && theme.name.toLowerCase() === name.toLowerCase())) {
       themeElement("status").textContent = "A theme with that name already exists.";
       themeElement("themeName").focus();

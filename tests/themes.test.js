@@ -141,6 +141,19 @@ test("themes can be saved, selected, disabled, and deleted", () => {
   assert.equal(store.activeThemeId, "other");
   assert.equal(store.themeCss, "other css");
 
+  // The selector changes while a save is still reading storage
+  const get = chrome.storage.local.get;
+  let finishRead;
+  chrome.storage.local.get = (defaults, callback) => { finishRead = () => get(defaults, callback); };
+  nodes.themeCss.value = "updated other";
+  nodes.saveTheme.click();
+  nodes.themeSelect.value = "new";
+  nodes.themeSelect.change();
+  finishRead();
+  chrome.storage.local.get = get;
+  assert.equal(store.themes.length, 2);
+  assert.equal(store.themes.find((theme) => theme.id === "other").css, "updated other");
+
   let prevented = false;
   nodes.optionsForm.submit({ preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
