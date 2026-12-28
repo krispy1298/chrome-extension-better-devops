@@ -1,8 +1,6 @@
 import { Toast } from "bootstrap";
 import { toggles } from "./config.js";
-import devOps2077Css from "./themes/devops-2077.css?raw";
-
-const builtInThemes = [{ id: "builtin-devops-2077", name: "DevOps 2077", css: devOps2077Css }];
+import { builtInThemes } from "./themes/index.js";
 
 let themes = [];
 let activeThemeId = "";

@@ -33,7 +33,9 @@ After installation, the extension will be available in your Chrome toolbar. Clic
 
 To customize Azure DevOps pages, open the extension options, enter your CSS in **Custom CSS**, and click **Save**. Changes apply to open Azure DevOps tabs. The stylesheet is stored locally in the browser; clear the field and save to remove it.
 
-To save a theme, select **New theme...** in the options, enter a name and CSS, and click **Save theme**. Select a saved theme or the built-in **DevOps 2077** theme to apply it, or select **No theme** to turn it off. Theme edits are stored locally, and custom CSS is applied after the selected theme.
+To save a theme, select **New theme...** in the options, enter a name and CSS, and click **Save theme**. Select a saved theme or a built-in theme to apply it, or select **No theme** to turn it off. Theme edits are stored locally, and custom CSS is applied after the selected theme.
+
+Some built-in themes use colour palettes inspired by open-source themes (Dracula, Nord, Solarized, Tokyo Night, GitHub Dark and Gruvbox). This extension is not affiliated with or endorsed by their authors, GitHub, Microsoft or any brand or franchise the other themes may evoke.
 
 ## Development
 
