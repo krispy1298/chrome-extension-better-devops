@@ -10,6 +10,26 @@ let themesBusy = false;
 
 const themeElement = (id) => document.getElementById(id);
 
+const isBuiltInUnchanged = (theme) => builtInThemes.some((builtIn) =>
+  builtIn.id === theme.id && builtIn.name === theme.name && builtIn.css === theme.css);
+
+const mergeThemes = (storedThemes) => [
+  ...builtInThemes.map((builtIn) => storedThemes.find((theme) => theme.id === builtIn.id) || builtIn),
+  ...storedThemes.filter((theme) => !builtInThemes.some((builtIn) => builtIn.id === theme.id)),
+];
+
+// Saves and deletes work from the latest stored data so changes made in
+// another options tab are not overwritten by this page's older snapshot.
+const readLatestThemes = (callback) => {
+  chrome.storage.local.get({ themes: [], activeThemeId: "" }, (latest) => {
+    if (chrome.runtime.lastError) {
+      themeElement("status").textContent = chrome.runtime.lastError.message;
+      return;
+    }
+    callback(latest);
+  });
+};
+
 const updateThemeControls = () => {
   const disabled = !themesLoaded || themesBusy;
   const editable = editingThemeId !== "";
@@ -88,19 +108,20 @@ const saveTheme = () => {
     themeElement("themeName").focus();
     return;
   }
-  if (themes.some((theme) => theme.id !== editingThemeId && theme.name.toLowerCase() === name.toLowerCase())) {
-    themeElement("status").textContent = "A theme with that name already exists.";
-    themeElement("themeName").focus();
-    return;
-  }
-  const id = editingThemeId === "new" ? crypto.randomUUID() : editingThemeId;
-  const updatedThemes = [...themes.filter((theme) => theme.id !== id), { id, name, css }];
-  const savedThemes = updatedThemes.filter((theme) => !builtInThemes.some((builtIn) =>
-    builtIn.id === theme.id && builtIn.name === theme.name && builtIn.css === theme.css));
-  storeThemeChanges({ themes: savedThemes, activeThemeId: id, themeCss: css }, () => {
-    themes = updatedThemes;
-    activeThemeId = id;
-    renderThemeEditor(id);
+  readLatestThemes((latest) => {
+    const id = editingThemeId === "new" ? crypto.randomUUID() : editingThemeId;
+    if (mergeThemes(latest.themes).some((theme) => theme.id !== id && theme.name.toLowerCase() === name.toLowerCase())) {
+      themeElement("status").textContent = "A theme with that name already exists.";
+      themeElement("themeName").focus();
+      return;
+    }
+    const savedThemes = [...latest.themes.filter((theme) => theme.id !== id), { id, name, css }]
+      .filter((theme) => !isBuiltInUnchanged(theme));
+    storeThemeChanges({ themes: savedThemes, activeThemeId: id, themeCss: css }, () => {
+      themes = mergeThemes(savedThemes);
+      activeThemeId = id;
+      renderThemeEditor(id);
+    });
   });
 };
 
@@ -108,15 +129,16 @@ const deleteTheme = () => {
   const theme = themes.find((item) => item.id === editingThemeId);
   if (!theme || builtInThemes.some((builtIn) => builtIn.id === theme.id) ||
       !window.confirm(`Delete theme "${theme.name}"?`)) return;
-  const updatedThemes = themes.filter((item) => item.id !== theme.id);
-  const wasActive = activeThemeId === theme.id;
-  const values = { themes: updatedThemes.filter((item) => !builtInThemes.some((builtIn) =>
-    builtIn.id === item.id && builtIn.name === item.name && builtIn.css === item.css)) };
-  if (wasActive) Object.assign(values, { activeThemeId: "", themeCss: "" });
-  storeThemeChanges(values, () => {
-    themes = updatedThemes;
-    if (wasActive) activeThemeId = "";
-    renderThemeEditor(activeThemeId);
+  readLatestThemes((latest) => {
+    const savedThemes = latest.themes.filter((item) => item.id !== theme.id);
+    const wasActive = latest.activeThemeId === theme.id;
+    const values = { themes: savedThemes };
+    if (wasActive) Object.assign(values, { activeThemeId: "", themeCss: "" });
+    storeThemeChanges(values, () => {
+      themes = mergeThemes(savedThemes);
+      activeThemeId = wasActive ? "" : latest.activeThemeId;
+      renderThemeEditor(activeThemeId);
+    });
   });
 };
 
@@ -173,10 +195,7 @@ const restoreOptions = () => {
         document.getElementById("status").textContent = chrome.runtime.lastError.message;
       } else {
         document.getElementById("customCss").value = localItems.customCss;
-        themes = [
-          ...builtInThemes.map((builtIn) => localItems.themes.find((theme) => theme.id === builtIn.id) || builtIn),
-          ...localItems.themes.filter((theme) => !builtInThemes.some((builtIn) => builtIn.id === theme.id)),
-        ];
+        themes = mergeThemes(localItems.themes);
         activeThemeId = localItems.activeThemeId;
         themesLoaded = true;
         renderThemeEditor(activeThemeId);
@@ -189,6 +208,8 @@ const restoreOptions = () => {
 
 document.addEventListener("DOMContentLoaded", restoreOptions);
 document.getElementById("save").addEventListener("click", saveOptions);
+// Saving is handled by the buttons; Enter must not submit and reload the form
+themeElement("optionsForm")?.addEventListener("submit", (event) => event.preventDefault());
 themeElement("themeSelect").addEventListener("change", selectTheme);
 themeElement("saveTheme").addEventListener("click", saveTheme);
 themeElement("deleteTheme").addEventListener("click", deleteTheme);

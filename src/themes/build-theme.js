@@ -5,7 +5,11 @@ const parse = (hex) => {
 
 const mix = (a, b, t) => a.map((channel, i) => Math.round(channel + (b[i] - channel) * t));
 const tri = (color) => color.join(", ");
-const luminance = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+const linear = (channel) => {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+const luminance = ([r, g, b]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
 const BLACK = [0, 0, 0];
 const WHITE = [255, 255, 255];
@@ -27,7 +31,8 @@ export function buildTheme(palette) {
   c.focus = parse(palette.focus || palette.accent);
   c.info = parse(palette.info || palette.accent);
   c.navText = parse(palette.navText || palette.text);
-  c.onAccent = luminance(c.accent) > 0.55 ? BLACK : WHITE;
+  // Pick whichever of white or black has the higher WCAG contrast with the accent
+  c.onAccent = 1.05 / (luminance(c.accent) + 0.05) > (luminance(c.accent) + 0.05) / 0.05 ? WHITE : BLACK;
 
   const panelToText = (t) => tri(mix(c.panel, c.text, t));
   const panelToAccent = (t) => tri(mix(c.panel, c.accent, t));

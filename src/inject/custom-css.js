@@ -1,4 +1,4 @@
-let appliedCustomCss = "";
+let appliedStyles = [];
 let customCssChanged = false;
 let themeCssChanged = false;
 let stylesLoaded = false;
@@ -6,16 +6,17 @@ let customCssUpdate = Promise.resolve();
 let customCss = "";
 let themeCss = "";
 
-function updateCustomCss(css) {
+function updateCustomCss() {
+  const styles = [themeCss, customCss].filter(Boolean);
   customCssUpdate = customCssUpdate.then(async () => {
-    if (css === appliedCustomCss) return;
+    if (styles.join("\0") === appliedStyles.join("\0")) return;
     const response = await chrome.runtime.sendMessage({
       type: "updateCustomCss",
-      previousCss: appliedCustomCss,
-      css,
+      previousCss: appliedStyles,
+      css: styles,
     });
     if (response?.error) throw new Error(response.error);
-    appliedCustomCss = css;
+    appliedStyles = styles;
   }).catch((error) => {
     console.error("Could not apply custom CSS:", error);
   });
@@ -32,7 +33,7 @@ export function initCustomCss() {
         themeCssChanged = true;
         themeCss = changes.themeCss.newValue || "";
       }
-      if (stylesLoaded) updateCustomCss([themeCss, customCss].filter(Boolean).join("\n"));
+      if (stylesLoaded) updateCustomCss();
     }
   });
 
@@ -43,7 +44,7 @@ export function initCustomCss() {
       if (!customCssChanged) customCss = items.customCss;
       if (!themeCssChanged) themeCss = items.themeCss;
       stylesLoaded = true;
-      updateCustomCss([themeCss, customCss].filter(Boolean).join("\n"));
+      updateCustomCss();
     }
   });
 }

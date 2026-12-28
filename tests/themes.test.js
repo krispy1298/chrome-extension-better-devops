@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
 test("themes can be saved, selected, disabled, and deleted", () => {
-  const ids = ["save", "customCss", "status", "content", "success-toast", "toggle", "themeSelect", "themeName", "themeCss", "saveTheme", "deleteTheme", "activeTheme"];
+  const ids = ["save", "customCss", "status", "content", "success-toast", "toggle", "themeSelect", "themeName", "themeCss", "saveTheme", "deleteTheme", "activeTheme", "optionsForm"];
   const nodes = Object.fromEntries(ids.map((id) => [id, {
     value: "", checked: false, disabled: true, textContent: "",
     classList: { add() {} },
@@ -121,6 +121,29 @@ test("themes can be saved, selected, disabled, and deleted", () => {
   assert.equal(store.themeCss, "edited preset");
   assert.equal(nodes.deleteTheme.disabled, true);
   assert.equal(store.themes.length, 2);
+
+  // Another options tab adds and activates a theme after this page loaded
+  store.themes = [...store.themes, { id: "other", name: "Other", css: "other css" }];
+  store.activeThemeId = "other";
+  store.themeCss = "other css";
+  nodes.themeCss.value = "edited again";
+  nodes.saveTheme.click();
+  assert.ok(store.themes.some((theme) => theme.id === "other"));
+  assert.equal(store.activeThemeId, "builtin-devops-2077");
+
+  nodes.themeSelect.value = "id-1";
+  nodes.themeSelect.change();
+  store.activeThemeId = "other";
+  store.themeCss = "other css";
+  nodes.deleteTheme.click();
+  assert.ok(!store.themes.some((theme) => theme.id === "id-1"));
+  assert.ok(store.themes.some((theme) => theme.id === "other"));
+  assert.equal(store.activeThemeId, "other");
+  assert.equal(store.themeCss, "other css");
+
+  let prevented = false;
+  nodes.optionsForm.submit({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
 });
 
 test("a theme change during startup preserves custom CSS", async () => {
@@ -142,5 +165,29 @@ test("a theme change during startup preserves custom CSS", async () => {
   onChanged({ themeCss: { newValue: "new theme" } }, "local");
   finishLoad({ themeCss: "old theme", customCss: "custom rules" });
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(messages.at(-1).css, "new theme\ncustom rules");
+  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["new theme", "custom rules"]));
+  assert.equal(JSON.stringify(messages.at(-1).previousCss), JSON.stringify([]));
+});
+test("changing the theme re-inserts theme then custom CSS as separate stylesheets", async () => {
+  let onChanged;
+  const messages = [];
+  const chrome = {
+    runtime: {
+      sendMessage: async (message) => { messages.push(message); return { ok: true }; },
+    },
+    storage: {
+      onChanged: { addListener: (callback) => { onChanged = callback; } },
+      local: { get: (defaults, callback) => callback({ themeCss: "theme", customCss: "@import url(x.css);" }) },
+    },
+  };
+  const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
+    .replace("export function", "function");
+  runInNewContext(`${source}\ninitCustomCss();`, { chrome, console });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["theme", "@import url(x.css);"]));
+
+  onChanged({ themeCss: { newValue: "next theme" } }, "local");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(JSON.stringify(messages.at(-1).previousCss), JSON.stringify(["theme", "@import url(x.css);"]));
+  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["next theme", "@import url(x.css);"]));
 });

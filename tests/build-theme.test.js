@@ -26,3 +26,14 @@ test("light themes get light color-scheme and readable text on the accent", () =
   assert.match(light, /--bab-on-accent: 0, 0, 0;/);
   assert.match(light, /\.monaco-editor\.vs-dark/);
 });
+
+test("accent text meets 4.5:1 contrast on the themes that previously failed", () => {
+  for (const id of ["builtin-solarized-dark", "builtin-solarized-light", "builtin-synthwave"]) {
+    const palette = palettes.find((item) => item.id === id);
+    assert.match(buildTheme(palette), /--bab-on-accent: 0, 0, 0;/, id);
+  }
+  const dracula = buildTheme(palettes.find((item) => item.id === "builtin-dracula"));
+  assert.match(dracula, /--bab-on-accent: 0, 0, 0;/);
+  const dark = buildTheme({ ...palettes[0], accent: "#1a237e", accent2: "#1a237e" });
+  assert.match(dark, /--bab-on-accent: 255, 255, 255;/);
+});
