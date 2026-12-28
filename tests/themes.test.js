@@ -135,8 +135,9 @@ test("a theme change during startup preserves custom CSS", async () => {
       local: { get: (defaults, callback) => { finishLoad = callback; } },
     },
   };
-  const source = readFileSync(new URL("../src/inject.js", import.meta.url), "utf8");
-  runInNewContext(source.slice(source.indexOf("let appliedCustomCss"), source.indexOf("/**")), { chrome, console });
+  const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
+    .replace("export function", "function");
+  runInNewContext(`${source}\ninitCustomCss();`, { chrome, console });
   onChanged({ themeCss: { newValue: "new theme" } }, "local");
   finishLoad({ themeCss: "old theme", customCss: "custom rules" });
   await new Promise((resolve) => setImmediate(resolve));
