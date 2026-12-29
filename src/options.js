@@ -1,5 +1,5 @@
 import { Toast } from "bootstrap";
-import { toggles } from "./config.js";
+import { toggles, toggleDefaults } from "./config.js";
 import { builtInThemes } from "./themes/index.js";
 
 let themes = [];
@@ -209,7 +209,7 @@ const restoreOptions = () => {
   const options = {};
 
   toggles.forEach((toggle) => {
-    options[toggle] = true;
+    options[toggle] = toggleDefaults[toggle] ?? true;
   });
 
   chrome.storage.sync.get(options, (items) => {

@@ -1,6 +1,6 @@
 import { debounce, throttle } from "lodash-es";
 import { kebabCase } from "change-case";
-import { toggles } from "./config.js";
+import { toggles, toggleDefaults } from "./config.js";
 import { logger } from "./inject/logger.js";
 import { initToast } from "./inject/toast.js";
 import { autoSave, activateAutoSave } from "./inject/autosave.js";
@@ -10,6 +10,7 @@ import {
   checkForTables,
 } from "./inject/card-status.js";
 import { activateCopyNumberToClipboard } from "./inject/copy-number.js";
+import { activateAutoFollow, autoFollow } from "./inject/auto-follow.js";
 import { embedFigma } from "./inject/figma.js";
 import { setUpMutationObservers, checkForWorkForm } from "./inject/observers.js";
 import { setUpModalDismiss } from "./inject/modal-dismiss.js";
@@ -31,7 +32,7 @@ class BetterAzureBoards {
       (target) => activateShowParentAsBreadcrumbs(this, target),
       500,
     );
-    this.throttledAutoSave = throttle(autoSave, 500);
+    this.throttledAutoSave = throttle(() => autoSave(this), 500);
     this.throttledActivateAutoSave = throttle(
       () => activateAutoSave(this),
       500,
@@ -55,7 +56,7 @@ class BetterAzureBoards {
     const options = {};
 
     toggles.forEach((toggle) => {
-      options[toggle] = true;
+      options[toggle] = toggleDefaults[toggle] ?? true;
     });
 
     // TODO: firefox?
@@ -72,6 +73,10 @@ class BetterAzureBoards {
 
       if (items.autoSave) {
         this.throttledActivateAutoSave();
+      }
+
+      if (items.autoFollow) {
+        activateAutoFollow(this);
       }
 
       if (items.closeModalByClickingOutside) {

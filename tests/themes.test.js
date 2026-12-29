@@ -58,7 +58,7 @@ test("themes can be saved, selected, disabled, and deleted", () => {
     .replace(/^import .*;\n/gm, "");
   const devOps2077Css = readFileSync(new URL("../src/themes/devops-2077.css", import.meta.url), "utf8");
   runInNewContext(source, {
-    chrome, document, navigator, toggles: ["toggle"],
+    chrome, document, navigator, toggles: ["toggle"], toggleDefaults: {},
     builtInThemes: [{ id: "builtin-devops-2077", name: "DevOps 2077", css: devOps2077Css }],
     Toast: class { show() {} },
     window: { confirm: () => confirmed },

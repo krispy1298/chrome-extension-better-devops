@@ -1,6 +1,7 @@
 import { logger } from "./logger.js";
+import { autoFollow } from "./auto-follow.js";
 
-export function autoSave() {
+export function autoSave(app) {
   setTimeout(() => {
     const buttons = document.querySelectorAll(
       "#__bolt-save-dialog, #__bolt-save",
@@ -9,6 +10,7 @@ export function autoSave() {
     buttons.forEach((button) => {
       if (button.innerText === "Save") {
         button.click();
+        autoFollow(app);
         button.setAttribute("bab-better-autosaved", "");
         setTimeout(() => {
           button.removeAttribute("bab-better-autosaved");
@@ -25,6 +27,7 @@ export function autoSave() {
         const save = document.getElementById("__bolt-save");
         if (save) {
           save.click();
+          autoFollow(app);
         }
       }
     });
