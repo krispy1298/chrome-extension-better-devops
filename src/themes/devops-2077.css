@@ -1,0 +1,267 @@
+/* ---------- 1. Tweak these ----------
+     Colours are "r, g, b" triplets so they can be reused at any opacity. */
+  :root {
+    --cp-void:    9, 7, 20;       /* page */
+    --cp-deep:    14, 10, 31;     /* nav + header */
+    --cp-panel:   20, 15, 42;     /* cards */
+    --cp-raised:  29, 21, 58;     /* menus, dialogs */
+    --cp-line:    62, 44, 110;    /* borders */
+
+    --cp-text:    226, 232, 255;
+    --cp-cyan:    0, 240, 255;
+    --cp-magenta: 255, 60, 172;
+    --cp-yellow:  252, 238, 10;
+    --cp-green:   57, 255, 136;
+    --cp-red:     255, 77, 109;
+    --cp-orange:  255, 159, 67;
+
+    --cp-scanlines: 0.10;         /* 0 turns the scanlines off */
+    --cp-display: "Orbitron", "Rajdhani", "Share Tech Mono", ui-monospace,
+                  "SF Mono", "Cascadia Code", Consolas, monospace;
+  }
+
+  /* ---------- 2. Azure DevOps theme variables ---------- */
+  :root,
+  body {
+    color-scheme: dark;
+
+    /* Primary: "shade" is used for emphasis, "tint" for soft fills */
+    --palette-primary-darken-6: rgba(60, 245, 255, 1) !important;
+    --palette-primary-darken-10: rgba(120, 248, 255, 1) !important;
+    --palette-primary-darkened-6: 60, 245, 255 !important;
+    --palette-primary-darkened-10: 120, 248, 255 !important;
+    --palette-primary-shade-30: 160, 250, 255 !important;
+    --palette-primary-shade-20: 120, 248, 255 !important;
+    --palette-primary-shade-10: 60, 245, 255 !important;
+    --palette-primary: var(--cp-cyan) !important;
+    --palette-primary-tint-10: 0, 190, 214 !important;
+    --palette-primary-tint-20: 16, 78, 108 !important;
+    --palette-primary-tint-30: 18, 52, 84 !important;
+    --palette-primary-tint-40: 18, 36, 66 !important;
+
+    /* Neutrals: inverted, 100 is text and 0 is surface */
+    --palette-neutral-100: 255, 255, 255 !important;
+    --palette-neutral-80: 214, 218, 246 !important;
+    --palette-neutral-70: 190, 192, 230 !important;
+    --palette-neutral-60: 166, 164, 212 !important;
+    --palette-neutral-30: 108, 96, 160 !important;
+    --palette-neutral-20: 78, 62, 128 !important;
+    --palette-neutral-10: 56, 42, 100 !important;
+    --palette-neutral-8: 42, 31, 80 !important;
+    --palette-neutral-6: 35, 26, 68 !important;
+    --palette-neutral-4: 28, 20, 56 !important;
+    --palette-neutral-2: var(--cp-void) !important;
+    --palette-neutral-0: var(--cp-panel) !important;
+
+    --palette-black-alpha-0: rgba(var(--cp-cyan), 0) !important;
+    --palette-black-alpha-2: rgba(var(--cp-cyan), .03) !important;
+    --palette-black-alpha-4: rgba(var(--cp-cyan), .06) !important;
+    --palette-black-alpha-6: rgba(var(--cp-cyan), .08) !important;
+    --palette-black-alpha-8: rgba(var(--cp-cyan), .11) !important;
+    --palette-black-alpha-10: rgba(var(--cp-cyan), .14) !important;
+    --palette-black-alpha-20: rgba(var(--cp-cyan), .24) !important;
+    --palette-black-alpha-30: rgba(var(--cp-text), .34) !important;
+    --palette-black-alpha-60: rgba(var(--cp-text), .66) !important;
+    --palette-black-alpha-70: rgba(var(--cp-text), .76) !important;
+    --palette-black-alpha-80: rgba(var(--cp-text), .86) !important;
+    --palette-black-alpha-100: rgba(var(--cp-text), 1) !important;
+
+    --palette-error: rgba(var(--cp-red), 1) !important;
+    --palette-error-6: rgba(255, 105, 132, 1) !important;
+    --palette-error-10: rgba(255, 130, 152, 1) !important;
+    --palette-accent1-light: 58, 14, 40 !important;
+    --palette-accent1: var(--cp-red) !important;
+    --palette-accent1-dark: 255, 130, 152 !important;
+    --palette-accent2-light: 10, 52, 48 !important;
+    --palette-accent2: var(--cp-green) !important;
+    --palette-accent2-dark: 96, 255, 160 !important;
+    --palette-accent3-light: 58, 36, 28 !important;
+    --palette-accent3: var(--cp-orange) !important;
+    --palette-accent3-dark: 255, 184, 112 !important;
+
+    /* Surfaces and text */
+    --background-color: rgba(var(--cp-panel), 1) !important;
+    --text-primary-color: rgba(var(--cp-text), .95) !important;
+    --text-secondary-color: rgba(var(--cp-text), .68) !important;
+    --text-disabled-color: rgba(var(--cp-text), .42) !important;
+    --border-subtle-color: rgba(var(--cp-line), .75) !important;
+    --splitter-border-color: rgba(var(--cp-magenta), .55) !important;
+    --communication-foreground: rgba(var(--cp-cyan), 1) !important;
+    --communication-background: rgba(var(--cp-cyan), 1) !important;
+    --text-on-communication-background: rgba(var(--cp-void), 1) !important;
+
+    --callout-background-color: rgba(var(--cp-raised), 1) !important;
+    --callout-filtered-background-color: rgba(var(--cp-raised), .92) !important;
+    --callout-shadow-color: rgba(var(--cp-magenta), .28) !important;
+    --callout-shadow-secondary-color: rgba(0, 0, 0, .6) !important;
+    --panel-shadow-color: rgba(var(--cp-magenta), .3) !important;
+    --panel-shadow-secondary-color: rgba(0, 0, 0, .6) !important;
+    --focus-border-color: rgba(var(--cp-yellow), 1) !important;
+    --focus-pulse-max-color: rgba(var(--cp-yellow), .35) !important;
+    --focus-pulse-min-color: rgba(var(--cp-yellow), .15) !important;
+
+    /* Status */
+    --status-info-foreground: rgba(var(--cp-cyan), 1) !important;
+    --status-info-background: rgba(0, 120, 160, 1) !important;
+    --status-error-foreground: rgba(var(--cp-red), 1) !important;
+    --status-error-background: rgba(58, 14, 40, 1) !important;
+    --status-error-text: rgba(255, 120, 144, 1) !important;
+    --status-error-strong: rgba(255, 130, 152, 1) !important;
+    --status-success-foreground: rgba(var(--cp-green), 1) !important;
+    --status-success-background: rgba(10, 52, 48, 1) !important;
+    --status-success-text: rgba(var(--cp-green), 1) !important;
+    --status-warning-icon-foreground: rgba(var(--cp-yellow), 1) !important;
+    --status-warning-foreground: rgba(var(--cp-orange), 1) !important;
+    --status-warning-background: rgba(58, 36, 28, 1) !important;
+    --status-warning-text: rgba(255, 184, 112, 1) !important;
+    --component-status-success: rgba(22, 163, 92, 1) !important;
+    --component-status-error: rgba(226, 40, 84, 1) !important;
+    --component-status-warning: rgba(214, 112, 24, 1) !important;
+    --component-status-info: rgba(0, 136, 176, 1) !important;
+    --component-status-neutral: rgba(108, 96, 160, 1) !important;
+    --build-output-error-color: rgba(255, 105, 132, 1) !important;
+    --component-errorBoundary-border-color: rgba(var(--cp-red), 1) !important;
+    --component-errorBoundary-background-color: rgba(58, 14, 40, 1) !important;
+
+    /* Code diffs and search */
+    --diff-color-original: rgba(var(--cp-red), .2) !important;
+    --diff-color-modified: rgba(var(--cp-green), .15) !important;
+    --search-match-background: rgba(var(--cp-yellow), .3) !important;
+    --search-selected-match-background: rgba(var(--cp-magenta), .45) !important;
+    --icon-folder-color: rgba(var(--cp-yellow), 1) !important;
+
+    /* Tables, labels, menus */
+    --component-label-default-color: rgba(48, 34, 92, 1) !important;
+    --component-label-default-color-hover: rgba(70, 50, 126, 1) !important;
+    --component-grid-row-hover-color: rgba(30, 28, 66, 1) !important;
+    --component-grid-selected-row-color: rgba(18, 52, 84, 1) !important;
+    --component-grid-focus-border-color: rgba(var(--cp-yellow), 1) !important;
+    --component-grid-link-selected-row-color: rgba(var(--cp-cyan), 1) !important;
+    --component-grid-link-hover-color: rgba(var(--cp-cyan), 1) !important;
+    --component-grid-action-hover-color: rgba(56, 42, 100, 1) !important;
+    --component-grid-action-selected-cell-hover-color: rgba(16, 78, 108, 1) !important;
+    --component-grid-cell-bottom-border-color: rgba(var(--cp-line), .6) !important;
+    --component-grid-drag-source-color: rgba(var(--cp-panel), .4) !important;
+    --component-menu-selected-item-background: rgba(56, 42, 100, 1) !important;
+
+    /* Header and side navigation */
+    --nav-header-background: rgba(var(--cp-deep), 1) !important;
+    --nav-header-item-hover-background: rgba(var(--cp-cyan), .1) !important;
+    --nav-header-active-item-background: rgba(var(--cp-cyan), .18) !important;
+    --nav-header-text-primary-color: rgba(var(--cp-text), .95) !important;
+    --nav-header-text-secondary-color: rgba(var(--cp-text), .68) !important;
+    --nav-header-text-disabled-color: rgba(var(--cp-text), .42) !important;
+    --nav-header-product-color: rgba(var(--cp-cyan), 1) !important;
+    --nav-vertical-background-color: rgba(var(--cp-deep), 1) !important;
+    --nav-vertical-item-hover-background: rgba(var(--cp-magenta), .12) !important;
+    --nav-vertical-active-group-background: rgba(var(--cp-magenta), .08) !important;
+    --nav-vertical-active-item-background: rgba(var(--cp-magenta), .2) !important;
+    --nav-vertical-text-primary-color: rgba(var(--cp-text), .95) !important;
+    --nav-vertical-text-secondary-color: rgba(var(--cp-text), .68) !important;
+  }
+
+  /* ---------- 3. Neon details ---------- */
+
+  /* Page: faint grid with a horizon glow */
+  .bolt-page,
+  .bolt-page-grey {
+    background-color: rgb(var(--cp-void)) !important;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0, rgba(var(--cp-magenta), .13), transparent),
+      linear-gradient(rgba(var(--cp-cyan), .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--cp-cyan), .035) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 40px 40px, 40px 40px !important;
+  }
+  .bolt-tabbar-grey { background-color: transparent !important; }
+  .bolt-tabbar.sticky {
+    background-color: rgba(var(--cp-void), .72) !important;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Account control has its own hard-coded colours */
+  .mectrl_header_text,
+  .mectrl_glyph { color: rgb(var(--cp-text)) !important; }
+
+  .project-header {
+    border-bottom: 1px solid rgb(var(--cp-magenta)) !important;
+    box-shadow: 0 0 14px rgba(var(--cp-magenta), .45);
+  }
+  .project-navigation { border-right: 1px solid rgba(var(--cp-line), .9) !important; }
+
+  .suite-logo .brand,
+  .bolt-header-title {
+    font-family: var(--cp-display) !important;
+    letter-spacing: .04em;
+  }
+  .bolt-header-title.title-m,
+  .bolt-header-title.title-l {
+    color: rgb(var(--cp-cyan)) !important;
+    text-shadow: 0 0 10px rgba(var(--cp-cyan), .55), 2px 0 0 rgba(var(--cp-magenta), .5);
+  }
+
+  .navigation-link.displayed,
+  .navigation-link.selected {
+    box-shadow: inset 3px 0 0 rgb(var(--cp-magenta)),
+                inset 14px 0 22px -12px rgba(var(--cp-magenta), .9);
+  }
+  .bolt-tab.selected .bolt-tab-text {
+    color: rgb(var(--cp-cyan)) !important;
+    text-shadow: 0 0 8px rgba(var(--cp-cyan), .6);
+  }
+
+  .bolt-card {
+    border: 1px solid rgba(var(--cp-line), .9) !important;
+    border-top-color: rgba(var(--cp-cyan), .75) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 -1px 12px -2px rgba(var(--cp-cyan), .35), 0 8px 24px rgba(0, 0, 0, .45) !important;
+  }
+  .bolt-table-row.single-click-activation:hover {
+    box-shadow: inset 2px 0 0 rgb(var(--cp-cyan));
+  }
+
+  .bolt-button { border-radius: 2px !important; }
+  .bolt-button.primary.enabled {
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(var(--cp-cyan), .45);
+  }
+  .bolt-button.primary.enabled:hover {
+    background-color: rgb(var(--cp-yellow)) !important;
+    color: rgb(var(--cp-void)) !important;
+    box-shadow: 0 0 16px rgba(var(--cp-yellow), .55);
+  }
+
+  .bolt-textfield:focus-within,
+  .expandable-search-header:focus-within {
+    box-shadow: 0 0 10px rgba(var(--cp-cyan), .45);
+  }
+
+  /* Code editor (Monaco) sets its own colours: let the panel show through,
+     and flip the syntax colours when Azure DevOps is on its light theme */
+  .monaco-editor,
+  .monaco-editor .monaco-editor-background,
+  .monaco-editor .margin {
+    background-color: transparent !important;
+  }
+  .monaco-editor.vs {
+    filter: invert(1) hue-rotate(180deg) saturate(1.6) brightness(1.25);
+  }
+
+  ::selection {
+    background: rgb(var(--cp-magenta));
+    color: rgb(var(--cp-void));
+  }
+  * { scrollbar-color: rgba(var(--cp-magenta), .65) rgb(var(--cp-deep)); }
+
+  /* Scanlines: purely decorative, never intercepts clicks */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    opacity: var(--cp-scanlines);
+    background: repeating-linear-gradient(transparent 0 2px, #000 2px 4px);
+  }
+  @media print, (prefers-contrast: more) {
+    body::after { display: none; }
+  }

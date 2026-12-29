@@ -13,6 +13,9 @@ import { activateCopyNumberToClipboard } from "./inject/copy-number.js";
 import { embedFigma } from "./inject/figma.js";
 import { setUpMutationObservers, checkForWorkForm } from "./inject/observers.js";
 import { setUpModalDismiss } from "./inject/modal-dismiss.js";
+import { initCustomCss } from "./inject/custom-css.js";
+
+initCustomCss();
 
 class BetterAzureBoards {
   constructor() {
