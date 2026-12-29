@@ -39,6 +39,16 @@ test("themes can be saved, selected, disabled, and deleted", () => {
       },
     },
   };
+  const queuedLocks = [];
+  let manualLock = false;
+  const navigator = {
+    locks: {
+      request(name, callback) {
+        if (!manualLock) return callback();
+        return new Promise((resolve) => queuedLocks.push(() => resolve(callback())));
+      },
+    },
+  };
   const document = {
     getElementById: (id) => nodes[id],
     createElement: () => ({}),
@@ -48,7 +58,7 @@ test("themes can be saved, selected, disabled, and deleted", () => {
     .replace(/^import .*;\n/gm, "");
   const devOps2077Css = readFileSync(new URL("../src/themes/devops-2077.css", import.meta.url), "utf8");
   runInNewContext(source, {
-    chrome, document, toggles: ["toggle"],
+    chrome, document, navigator, toggles: ["toggle"],
     builtInThemes: [{ id: "builtin-devops-2077", name: "DevOps 2077", css: devOps2077Css }],
     Toast: class { show() {} },
     window: { confirm: () => confirmed },
@@ -153,6 +163,19 @@ test("themes can be saved, selected, disabled, and deleted", () => {
   chrome.storage.local.get = get;
   assert.equal(store.themes.length, 2);
   assert.equal(store.themes.find((theme) => theme.id === "other").css, "updated other");
+
+  // Writes wait for the cross-tab lock instead of using a stale snapshot
+  nodes.themeSelect.value = "other";
+  nodes.themeSelect.change();
+  manualLock = true;
+  nodes.deleteTheme.click();
+  assert.ok(store.themes.some((theme) => theme.id === "other"));
+  assert.equal(queuedLocks.length, 1);
+  store.themes = [...store.themes, { id: "late", name: "Late", css: "late css" }];
+  queuedLocks.shift()();
+  assert.ok(!store.themes.some((theme) => theme.id === "other"));
+  assert.ok(store.themes.some((theme) => theme.id === "late"));
+  manualLock = false;
 
   let prevented = false;
   nodes.optionsForm.submit({ preventDefault() { prevented = true; } });

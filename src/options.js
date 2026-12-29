@@ -20,10 +20,11 @@ const mergeThemes = (storedThemes) => [
 
 // Saves and deletes work from the latest stored data so changes made in
 // another options tab are not overwritten by this page's older snapshot.
-const readLatestThemes = (callback) => {
+const readLatestThemes = (callback, onError) => {
   chrome.storage.local.get({ themes: [], activeThemeId: "" }, (latest) => {
     if (chrome.runtime.lastError) {
       themeElement("status").textContent = chrome.runtime.lastError.message;
+      onError();
       return;
     }
     callback(latest);
@@ -67,7 +68,7 @@ const hasUnsavedThemeChanges = () => {
     themeElement("themeCss").value !== (theme?.css || "");
 };
 
-const storeThemeChanges = (values, onSuccess) => {
+const storeThemeChanges = (values, onSuccess, onFinish = () => {}) => {
   themesBusy = true;
   updateThemeControls();
   chrome.storage.local.set(values, () => {
@@ -76,11 +77,37 @@ const storeThemeChanges = (values, onSuccess) => {
       themeElement("status").textContent = chrome.runtime.lastError.message;
       themeElement("themeSelect").value = editingThemeId;
       updateThemeControls();
+      onFinish();
       return;
     }
     themeElement("status").textContent = "";
     onSuccess();
+    onFinish();
   });
+};
+
+// Read-modify-write of the stored themes runs under a lock shared by every
+// options page, so two tabs cannot overwrite each other's saves or deletes.
+// compute(latest) returns { values, apply } to store, or null to abort.
+const updateStoredThemes = (compute) => {
+  const run = () => new Promise((release) => {
+    themesBusy = true;
+    updateThemeControls();
+    const finish = () => {
+      themesBusy = false;
+      updateThemeControls();
+      release();
+    };
+    readLatestThemes((latest) => {
+      const result = compute(latest);
+      if (!result) {
+        finish();
+        return;
+      }
+      storeThemeChanges(result.values, result.apply, finish);
+    }, finish);
+  });
+  return globalThis.navigator?.locks ? navigator.locks.request("bab-theme-update", run) : run();
 };
 
 const selectTheme = () => {
@@ -109,19 +136,22 @@ const saveTheme = () => {
     return;
   }
   const id = editingThemeId === "new" ? crypto.randomUUID() : editingThemeId;
-  readLatestThemes((latest) => {
+  updateStoredThemes((latest) => {
     if (mergeThemes(latest.themes).some((theme) => theme.id !== id && theme.name.toLowerCase() === name.toLowerCase())) {
       themeElement("status").textContent = "A theme with that name already exists.";
       themeElement("themeName").focus();
-      return;
+      return null;
     }
     const savedThemes = [...latest.themes.filter((theme) => theme.id !== id), { id, name, css }]
       .filter((theme) => !isBuiltInUnchanged(theme));
-    storeThemeChanges({ themes: savedThemes, activeThemeId: id, themeCss: css }, () => {
-      themes = mergeThemes(savedThemes);
-      activeThemeId = id;
-      renderThemeEditor(id);
-    });
+    return {
+      values: { themes: savedThemes, activeThemeId: id, themeCss: css },
+      apply: () => {
+        themes = mergeThemes(savedThemes);
+        activeThemeId = id;
+        renderThemeEditor(id);
+      },
+    };
   });
 };
 
@@ -129,16 +159,19 @@ const deleteTheme = () => {
   const theme = themes.find((item) => item.id === editingThemeId);
   if (!theme || builtInThemes.some((builtIn) => builtIn.id === theme.id) ||
       !window.confirm(`Delete theme "${theme.name}"?`)) return;
-  readLatestThemes((latest) => {
+  updateStoredThemes((latest) => {
     const savedThemes = latest.themes.filter((item) => item.id !== theme.id);
     const wasActive = latest.activeThemeId === theme.id;
     const values = { themes: savedThemes };
     if (wasActive) Object.assign(values, { activeThemeId: "", themeCss: "" });
-    storeThemeChanges(values, () => {
-      themes = mergeThemes(savedThemes);
-      activeThemeId = wasActive ? "" : latest.activeThemeId;
-      renderThemeEditor(activeThemeId);
-    });
+    return {
+      values,
+      apply: () => {
+        themes = mergeThemes(savedThemes);
+        activeThemeId = wasActive ? "" : latest.activeThemeId;
+        renderThemeEditor(activeThemeId);
+      },
+    };
   });
 };
 
