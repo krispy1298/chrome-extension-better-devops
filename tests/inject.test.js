@@ -31,11 +31,12 @@ test("auto follow clicks only the Follow button when enabled", () => {
   assert.deepEqual([following.clicked, unfollow.clicked, follow.clicked], [0, 0, 1]);
 });
 
-test("auto follow does nothing when disabled or the item is gone", () => {
+test("auto follow does nothing when disabled", () => {
   const follow = followButton("Follow");
   runAutoFollow(false, form([follow]));
-  runAutoFollow(true, form([follow], false));
   assert.equal(follow.clicked, 0);
+  runAutoFollow(true, form([follow]));
+  assert.equal(follow.clicked, 1);
 });
 
 test("auto follow follows manual saves in the item that was saved, not another form", () => {
@@ -52,7 +53,7 @@ test("auto follow follows manual saves in the item that was saved, not another f
   runInNewContext(`${autoFollowSource}\nactivateAutoFollow(app);`, {
     logger: { debug() {} }, app, setTimeout: (fn) => fn(),
     document: {
-      addEventListener: (name, fn) => { onClick = fn; },
+      addEventListener: (name, fn, capture) => { assert.equal(capture, true); onClick = fn; },
       querySelector: (selector) => (selector === ".work-item-form-dialog" ? dialog : page),
     },
   });

@@ -20,24 +20,16 @@ export function autoFollow(app, form) {
     return;
   }
 
-  // Wait for the save to register before following
-  setTimeout(() => {
-    // The user navigated away or closed the dialog in the meantime
-    if (!form.isConnected) {
-      return;
-    }
+  const button = Array.from(
+    form.querySelectorAll("button[aria-label], button[title]"),
+  ).find((b) =>
+    FOLLOW_LABEL.test(b.getAttribute("aria-label") || b.title || ""),
+  );
 
-    const button = Array.from(
-      form.querySelectorAll("button[aria-label], button[title]"),
-    ).find((b) =>
-      FOLLOW_LABEL.test(b.getAttribute("aria-label") || b.title || ""),
-    );
-
-    if (button && !button.disabled) {
-      logger.debug("Auto-following work item");
-      button.click();
-    }
-  }, 750);
+  if (button && !button.disabled) {
+    logger.debug("Auto-following work item");
+    button.click();
+  }
 }
 
 export function activateAutoFollow(app) {
@@ -45,22 +37,28 @@ export function activateAutoFollow(app) {
     return;
   }
 
-  // Covers manual saves, auto-saves (which click Save) and comments
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest?.("button");
-    if (!button) {
-      return;
-    }
+  // Covers manual saves, auto-saves (which click Save) and comments. Runs in
+  // the capture phase, before the save can close a dialog, so the form that
+  // was saved is still there to follow.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const button = event.target.closest?.("button");
+      if (!button) {
+        return;
+      }
 
-    const isSave = button.matches(SAVE_SELECTOR);
-    const isComment =
-      button.closest(".work-item-form-discussion") &&
-      COMMENT_LABEL.test(button.innerText.trim());
+      const isSave = button.matches(SAVE_SELECTOR);
+      const isComment =
+        button.closest(".work-item-form-discussion") &&
+        COMMENT_LABEL.test(button.innerText.trim());
 
-    if (isSave || isComment) {
-      autoFollow(app, findForm(button));
-    }
-  });
+      if (isSave || isComment) {
+        autoFollow(app, findForm(button));
+      }
+    },
+    true,
+  );
 
   app.eventsAdded["doc.click.autoFollow"] = true;
 }
