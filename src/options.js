@@ -120,10 +120,25 @@ const selectTheme = () => {
     renderThemeEditor(selectedId);
     return;
   }
-  const theme = themes.find((item) => item.id === selectedId);
-  storeThemeChanges({ activeThemeId: selectedId, themeCss: theme?.css || "" }, () => {
-    activeThemeId = selectedId;
-    renderThemeEditor(selectedId);
+  updateStoredThemes((latest) => {
+    const latestThemes = mergeThemes(latest.themes);
+    const theme = latestThemes.find((item) => item.id === selectedId);
+    if (selectedId && !theme) {
+      // Deleted in another options tab: refresh instead of re-activating it
+      themes = latestThemes;
+      activeThemeId = latest.activeThemeId;
+      renderThemeEditor(themes.some((item) => item.id === activeThemeId) ? activeThemeId : "");
+      themeElement("status").textContent = "That theme no longer exists.";
+      return null;
+    }
+    return {
+      values: { activeThemeId: selectedId, themeCss: theme?.css || "" },
+      apply: () => {
+        themes = latestThemes;
+        activeThemeId = selectedId;
+        renderThemeEditor(selectedId);
+      },
+    };
   });
 };
 

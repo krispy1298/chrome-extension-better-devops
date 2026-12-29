@@ -177,6 +177,16 @@ test("themes can be saved, selected, disabled, and deleted", () => {
   assert.ok(store.themes.some((theme) => theme.id === "late"));
   manualLock = false;
 
+  // Another options tab deletes a theme this page still lists
+  store.themes = store.themes.filter((theme) => theme.id !== "late");
+  const activeBefore = store.activeThemeId;
+  nodes.themeSelect.value = "late";
+  nodes.themeSelect.change();
+  assert.equal(store.activeThemeId, activeBefore);
+  assert.notEqual(store.themeCss, "late css");
+  assert.equal(nodes.status.textContent, "That theme no longer exists.");
+  assert.ok(!nodes.themeSelect.children.some((option) => option.value === "late"));
+
   let prevented = false;
   nodes.optionsForm.submit({ preventDefault() { prevented = true; } });
   assert.equal(prevented, true);

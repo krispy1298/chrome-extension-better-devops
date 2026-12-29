@@ -13,28 +13,51 @@ const followButton = (label, extra = {}) => ({
   click() { this.clicked++; }, ...extra,
 });
 
-const runAutoFollow = (enabled, buttons) => runInNewContext(
-  `${readFileSync(new URL("../src/inject/auto-follow.js", import.meta.url), "utf8")
-    .replace(/^import .*;\n/gm, "").replace(/^export /gm, "")}\nautoFollow({ userOptions: { autoFollow: ${enabled} } });`,
-  {
-    logger: { debug() {} },
-    setTimeout: (fn) => fn(),
-    document: { querySelectorAll: () => buttons },
-  },
+const autoFollowSource = readFileSync(new URL("../src/inject/auto-follow.js", import.meta.url), "utf8")
+  .replace(/^import .*;\n/gm, "").replace(/^export /gm, "");
+
+const form = (buttons, connected = true) => ({ isConnected: connected, querySelectorAll: () => buttons });
+
+const runAutoFollow = (enabled, target) => runInNewContext(
+  `${autoFollowSource}\nautoFollow({ userOptions: { autoFollow: ${enabled} } }, target);`,
+  { logger: { debug() {} }, setTimeout: (fn) => fn(), target },
 );
 
 test("auto follow clicks only the Follow button when enabled", () => {
   const following = followButton("Following");
   const unfollow = followButton("Unfollow");
   const follow = followButton("Follow this work item");
-  runAutoFollow(true, [following, unfollow, follow]);
+  runAutoFollow(true, form([following, unfollow, follow]));
   assert.deepEqual([following.clicked, unfollow.clicked, follow.clicked], [0, 0, 1]);
 });
 
-test("auto follow does nothing when disabled", () => {
+test("auto follow does nothing when disabled or the item is gone", () => {
   const follow = followButton("Follow");
-  runAutoFollow(false, [follow]);
+  runAutoFollow(false, form([follow]));
+  runAutoFollow(true, form([follow], false));
   assert.equal(follow.clicked, 0);
+});
+
+test("auto follow follows manual saves in the item that was saved, not another form", () => {
+  let onClick;
+  const dialogFollow = followButton("Follow");
+  const pageFollow = followButton("Follow");
+  const dialog = { isConnected: true, querySelectorAll: () => [dialogFollow] };
+  const page = { isConnected: true, querySelectorAll: () => [pageFollow] };
+  const save = {
+    matches: () => true,
+    closest: () => null,
+  };
+  const app = { userOptions: { autoFollow: true }, eventsAdded: {} };
+  runInNewContext(`${autoFollowSource}\nactivateAutoFollow(app);`, {
+    logger: { debug() {} }, app, setTimeout: (fn) => fn(),
+    document: {
+      addEventListener: (name, fn) => { onClick = fn; },
+      querySelector: (selector) => (selector === ".work-item-form-dialog" ? dialog : page),
+    },
+  });
+  onClick({ target: { closest: () => save } });
+  assert.deepEqual([dialogFollow.clicked, pageFollow.clicked], [1, 0]);
 });
 
 const runAutoSaveField = (edit) => {
@@ -100,4 +123,25 @@ test("rich text editor auto-saves only when content changed in edit mode", () =>
   const leave = (e) => e.classList.remove("edit-mode");
   assert.equal(runEditor([enter, leave]), 0);
   assert.equal(runEditor([enter, (e) => { e.innerHTML = "<p>y</p>"; }, leave]), 1);
+});
+
+test("one batch of class mutations for an untouched editor does not save", () => {
+  let callback;
+  let saves = 0;
+  const app = { throttledAutoSave: () => { saves++; } };
+  const source = readFileSync(new URL("../src/inject/observers.js", import.meta.url), "utf8")
+    .replace(/^import .*;\n/gm, "").replace(/^export /gm, "");
+  runInNewContext(`${source}\nsetUpMutationObservers(app);`, {
+    logger: { debug() {} }, app,
+    MutationObserver: class { constructor(cb) { callback ??= cb; } },
+  });
+  const editor = { innerHTML: "<p>x</p>", classList: classList(["rooster-editor"]), closest: () => null };
+  editor.classList.add("edit-mode");
+  callback([{ target: editor, attributeName: "class" }]);
+  editor.classList.remove("edit-mode");
+  callback([
+    { target: editor, attributeName: "class" },
+    { target: editor, attributeName: "class" },
+  ]);
+  assert.equal(saves, 0);
 });

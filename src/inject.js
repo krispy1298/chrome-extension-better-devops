@@ -32,7 +32,7 @@ class BetterAzureBoards {
       (target) => activateShowParentAsBreadcrumbs(this, target),
       500,
     );
-    this.throttledAutoSave = throttle(() => autoSave(this), 500);
+    this.throttledAutoSave = throttle(autoSave, 500);
     this.throttledActivateAutoSave = throttle(
       () => activateAutoSave(this),
       500,

@@ -2,6 +2,8 @@ import { logger } from "./logger.js";
 
 export function setUpMutationObservers(app) {
   app.cardFieldMutationObserver = new MutationObserver((mutations) => {
+    // Several class records can share one final state; handle each editor once
+    const handledEditors = new Set();
     for (const mutation of mutations) {
       const target = mutation.target;
       if (
@@ -9,6 +11,10 @@ export function setUpMutationObservers(app) {
         mutation.attributeName === "class" &&
         !target.closest(".work-item-form-discussion")
       ) {
+        if (handledEditors.has(target)) {
+          continue;
+        }
+        handledEditors.add(target);
         if (target.classList.contains("edit-mode")) {
           if (target.babInitialHtml === undefined) {
             target.babInitialHtml = target.innerHTML;
