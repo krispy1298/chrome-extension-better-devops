@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Store gallery mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { --bg:#1a1b26; --panel:#24283b; --deep:#13131a; --line:#3b4261; --text:#c0caf5; --muted:#7f87b0; --accent:#7aa2f7; --accent2:#bb9af7; --red:#f7768e; --green:#9ece6a; --orange:#ff9e64; --yellow:#e0af68;
+         background: linear-gradient(135deg, #0f1020, #1d1f3a 60%, #2a2150); color: var(--text); display: flex; flex-direction: column; }
+  .caption { padding: 38px 60px 0; flex: none; }
+  .caption h1 { font-size: 46px; line-height: 1.1; color: #fff; letter-spacing: -.5px; }
+  .caption h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; color: transparent; }
+  .caption p { font-size: 21px; color: #aab1d6; margin-top: 10px; }
+  .stage { flex: 1; padding: 28px 60px 0; display: flex; min-height: 0; }
+  .window { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -10px 60px rgba(0,0,0,.45); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .bar { height: 34px; background: var(--deep); display: flex; align-items: center; gap: 7px; padding: 0 14px; flex: none; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #444b6e; }
+  .bar b { margin-left: 14px; font-weight: 400; font-size: 12px; color: var(--muted); background: var(--bg); padding: 4px 16px; border-radius: 6px; }
+  .app { flex: 1; display: flex; min-height: 0; }
+  .side { width: 56px; background: var(--deep); flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 16px; }
+  .side i { width: 24px; height: 24px; border-radius: 6px; background: var(--line); }
+  .side i:first-child { background: var(--accent); }
+  .main { flex: 1; padding: 20px 26px; min-width: 0; }
+  .crumb { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .crumb a { color: var(--accent); }
+  h2 { font-size: 22px; color: #fff; margin-bottom: 14px; font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .col h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 11px 12px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.35; }
+  .card small { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .card .id { color: var(--accent); font-weight: 600; }
+  .s-new { border-left-color: #8890b8; } .s-act { border-left-color: var(--orange); } .s-res { border-left-color: var(--accent2); } .s-done { border-left-color: var(--green); }
+  .pill { padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #10121c; }
+  .p-new { background: #8890b8; } .p-act { background: var(--orange); } .p-res { background: var(--accent2); } .p-done { background: var(--green); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; height: 100%; padding: 22px; }
+  .theme { border-radius: 10px; overflow: hidden; border: 1px solid var(--tl); background: var(--tb); padding: 14px; position: relative; }
+  .theme .name { position: absolute; top: 10px; right: 12px; font-size: 13px; font-weight: 700; color: var(--ta); }
+  .theme .card { background: var(--tp); border-color: var(--tl); border-left-color: var(--ta); color: var(--tt); }
+  .theme .card .id { color: var(--ta); }
+  .theme .card.b { border-left-color: var(--ta2); }
+  .theme .card.c { border-left-color: var(--tg); }
+  .theme h4 { color: var(--tt); font-size: 14px; margin-bottom: 10px; }
+  .form { max-width: 880px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font-size: 14px; }
+  .row { display: flex; gap: 18px; } .row .field { flex: 1; }
+  .live .card { border-radius: 10px; font-size: 15px; }
+  .toast { position: absolute; right: 26px; bottom: 26px; background: #1f3a2a; border: 1px solid var(--green); color: #d7f5c1; padding: 12px 18px; border-radius: 8px; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .hl { outline: 2px solid var(--accent2); outline-offset: 3px; border-radius: 6px; }
+  .tag { position: absolute; background: var(--accent2); color: #14101f; font-weight: 700; font-size: 13px; padding: 5px 11px; border-radius: 14px; white-space: nowrap; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; gap: 22px; padding: 26px; height: 100%; }
+  .fc { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .fc h3 { color: #fff; font-size: 19px; } .fc p { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+  .demo { margin-top: 4px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font-size: 14px; }
+  .btn { display: inline-block; padding: 7px 14px; border-radius: 6px; background: var(--accent); color: #10121c; font-weight: 700; font-size: 13px; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .overlay { position: absolute; inset: 34px 0 0 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+  .promo { width: 440px; height: 280px; padding: 30px; justify-content: center; gap: 12px; }
+  .promo img { width: 64px; height: 64px; border-radius: 14px; }
+  .promo h1 { font-size: 34px; color: #fff; line-height: 1.05; }
+  .promo h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; color: transparent; }
+  .promo p { color: #aab1d6; font-size: 15px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; } .chips b { font-size: 12px; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--line); color: var(--text); font-weight: 500; }
+</style>
+<body></body>
+<script>
+const params = new URLSearchParams(location.search);
+const scene = params.get("scene") || "1";
+const card = (id, t, who, cls, pill, pc) => `<div class="card ${cls}">${t}<small><span class="id">#${id}</span><span>${who}</span>${pill ? `<span class="pill ${pc}">${pill}</span>` : ""}</small></div>`;
+const win = (inner) => `<div class="stage"><div class="window"><div class="bar"><i></i><i></i><i></i><b>dev.azure.com/contoso/Storefront/_boards</b></div>${inner}</div></div>`;
+const cap = (h, p) => `<div class="caption"><h1>${h}</h1><p>${p}</p></div>`;
+const board = `<div class="app"><div class="side"><i></i><i></i><i></i><i></i></div><div class="main">
+  <div class="crumb">Storefront / Boards / Sprint 24</div><h2>Sprint 24 board</h2><div class="board">
+  <div class="col"><h3>New <span>3</span></h3>${card(2301,"Add wishlist to product page","AL","s-new","New","p-new")}${card(2305,"Migrate search to new index","MK","s-new","New","p-new")}${card(2309,"Update footer links","JS","s-new","New","p-new")}</div>
+  <div class="col"><h3>Active <span>3</span></h3>${card(2288,"Checkout address validation","MK","s-act","Active","p-act")}${card(2290,"Fix cart total rounding","AL","s-act","Active","p-act")}${card(2294,"Dark mode for account page","JS","s-act","Active","p-act")}</div>
+  <div class="col"><h3>Resolved <span>2</span></h3>${card(2271,"Slow category page query","JS","s-res","Resolved","p-res")}${card(2275,"Broken promo banner on mobile","AL","s-res","Resolved","p-res")}</div>
+  <div class="col"><h3>Closed <span>3</span></h3>${card(2250,"Order confirmation email","MK","s-done","Closed","p-done")}${card(2254,"Update privacy copy","AL","s-done","Closed","p-done")}${card(2260,"Upgrade build agents","JS","s-done","Closed","p-done")}</div>
+  </div></div></div>`;
+const themes = [
+  ["Dracula", "#21222c", "#282a36", "#44475a", "#f8f8f2", "#bd93f9", "#ff79c6", "#50fa7b"],
+  ["Nord", "#2e3440", "#3b4252", "#4c566a", "#eceff4", "#88c0d0", "#81a1c1", "#a3be8c"],
+  ["Solarized Light", "#eee8d5", "#fdf6e3", "#d3cbb7", "#073642", "#268bd2", "#2aa198", "#859900"],
+  ["Gruvbox", "#282828", "#3c3836", "#504945", "#ebdbb2", "#fabd2f", "#fe8019", "#b8bb26"],
+];
+const themeTile = ([n, b, p, l, t, a, a2, g]) => `<div class="theme" style="--tb:${b};--tp:${p};--tl:${l};--tt:${t};--ta:${a};--ta2:${a2};--tg:${g}"><div class="name">${n}</div><h4>Sprint 24</h4>${card(2288,"Checkout address validation","MK","","","")}${card(2271,"Slow category page query","JS","b","","")}${card(2250,"Order confirmation email","MK","c","","")}</div>`;
+const scenes = {
+  1: () => cap("A <span>better</span> Azure Boards", "Themes, custom CSS, clearer cards and smarter auto-save for Azure DevOps") + win(board),
+  2: () => cap("Make it <span>yours</span> with themes", "Built-in palettes, your own saved themes and custom CSS") + win(`<div class="grid2">${themes.map(themeTile).join("")}</div>`),
+  3: () => cap("Always know <span>where you are</span>", "Parent work items as breadcrumbs, plus auto-save that skips unchanged fields") + win(`<div class="app"><div class="side"><i></i><i></i><i></i><i></i></div><div class="main"><div class="form">
+    <div class="crumb hl" style="display:inline-block;padding:2px 8px"><a>#2200 Checkout redesign</a> &gt; <a>#2250 Address step</a> &gt; <b style="color:#fff">#2288</b></div>
+    <h2 style="margin-top:8px">Checkout address validation</h2>
+    <div class="row"><div class="field"><label>Assigned to</label><div>Mia Kowalski</div></div><div class="field"><label>State</label><div>Active</div></div><div class="field"><label>Iteration</label><div>Storefront\\Sprint 24</div></div></div>
+    <div class="field"><label>Description</label><div style="height:120px">Validate postcodes and show inline errors before the shipping step. Covers UK, EU and US formats.</div></div></div></div></div><div class="toast">&#10003; Saved</div>`),
+  4: () => cap("Style it with <span>custom CSS</span>", "Save your own themes and tweak any page; changes apply to open tabs instantly") + win(`<div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div class="fc"><h3>Options</h3>
+      <div class="field"><label>Theme</label><div>Tokyo Night</div></div>
+      <div class="field"><label>Custom CSS</label><div style="height:210px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;color:#9ece6a">.wit-card {<br>&nbsp;&nbsp;border-radius: 10px;<br>&nbsp;&nbsp;font-size: 15px;<br>}<br><br>.bolt-header-title {<br>&nbsp;&nbsp;letter-spacing: .5px;<br>}</div></div>
+      <div><span class="btn">Save</span> &nbsp; <span class="btn ghost">Save theme</span></div></div>
+    <div class="fc live"><h3>Live result</h3>${card(2288,"Checkout address validation","MK","s-act","Active","p-act")}${card(2271,"Slow category page query","JS","s-res","Resolved","p-res")}${card(2250,"Order confirmation email","MK","s-done","Closed","p-done")}</div>
+  </div>`),
+  5: () => cap("Small things that <span>save clicks</span>", "Copy work item numbers, auto-follow, auto-save and click-outside to close") + win(`<div class="feat">
+    <div class="fc"><h3>Copy number</h3><p>Copy a work item number to the clipboard straight from a card or form.</p><div class="demo"><span class="id" style="color:var(--accent);font-weight:700">#2288</span> &nbsp; Checkout address validation &nbsp; <span class="pill p-done">Copied</span></div></div>
+    <div class="fc"><h3>Auto-follow</h3><p>Optionally follow items you edit, assign to yourself or comment on.</p><div class="demo"><span class="btn">&#9733; Following</span> &nbsp; <span style="color:var(--muted)">You'll get updates</span></div></div>
+    <div class="fc"><h3>Auto-save</h3><p>Saves when you finish editing, and only if something actually changed.</p><div class="demo"><span class="btn ghost">Save</span> &nbsp; <span style="color:var(--green)">&#10003; Saved automatically</span></div></div>
+    <div class="fc"><h3>Click outside to close</h3><p>Dismiss dialogs by clicking the overlay, with a darker backdrop to keep you focused.</p><div class="demo"><span class="btn ghost">&#10005; Dialog closed</span></div></div>
+    </div>`),
+  promo: () => `<div class="promo" style="display:flex;flex-direction:column;width:440px;height:280px"><img src="../public/icon/icon-128.png"><h1>Better<br><span>Azure Boards</span></h1><p>Themes, custom CSS, auto-follow</p><div class="chips"><b>Themes</b><b>Custom CSS</b><b>Auto-follow</b></div></div>`,
+};
+document.body.innerHTML = scenes[scene]();
+</script>

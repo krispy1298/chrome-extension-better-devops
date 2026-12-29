@@ -48,3 +48,22 @@ jobs:
           client-secret: ${{ secrets.CLIENT_SECRET }}
           refresh-token: ${{ secrets.REFRESH_TOKEN }}
           publish-target: trustedTesters
+
+  store-assets:
+    name: Render store listing assets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render gallery images
+        run: store-assets/render.sh store-assets-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-assets
+          path: store-assets-output
+      - name: Attach images to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" store-assets-output/*.png --clobber
