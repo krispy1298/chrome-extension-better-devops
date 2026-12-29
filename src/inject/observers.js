@@ -3,13 +3,25 @@ import { logger } from "./logger.js";
 export function setUpMutationObservers(app) {
   app.cardFieldMutationObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
+      const target = mutation.target;
       if (
-        mutation.target.classList.contains("rooster-editor") &&
+        target.classList.contains("rooster-editor") &&
         mutation.attributeName === "class" &&
-        !mutation.target.classList.contains("edit-mode") &&
-        !mutation.target.closest(".work-item-form-discussion")
+        !target.closest(".work-item-form-discussion")
       ) {
-        app.throttledAutoSave();
+        if (target.classList.contains("edit-mode")) {
+          if (target.babInitialHtml === undefined) {
+            target.babInitialHtml = target.innerHTML;
+          }
+          continue;
+        }
+        const unchanged =
+          target.babInitialHtml !== undefined &&
+          target.babInitialHtml === target.innerHTML;
+        target.babInitialHtml = undefined;
+        if (!unchanged) {
+          app.throttledAutoSave();
+        }
       } else if (["value", "aria-rowcount"].includes(mutation.attributeName)) {
         app.throttledAutoSave();
       }

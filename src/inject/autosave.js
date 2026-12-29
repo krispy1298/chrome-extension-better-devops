@@ -71,7 +71,16 @@ export function activateAutoSave(app) {
 
     textFields.forEach((field) => {
       field.classList.add("bab-better-autosave");
+      field.addEventListener("focus", () => {
+        field.babInitialValue = field.value;
+      });
       field.addEventListener("blur", () => {
+        if (
+          field.babInitialValue !== undefined &&
+          field.babInitialValue === field.value
+        ) {
+          return;
+        }
         app.throttledAutoSave();
       });
     });
