@@ -19,6 +19,7 @@ function generateManifest() {
 
 export default defineConfig(({ command }) => ({
   build: {
+    outDir: process.env.TARGET === "firefox" ? "dist-firefox" : "dist",
     minify: command === "build" ? "terser" : false,
     watch:
       command === "build"

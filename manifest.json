@@ -24,7 +24,13 @@
   },
   "background": {
     "{{chrome}}.service_worker": "src/service-worker.js",
-    "{{firefox}}.service_worker": "src/service-worker.js"
+    "{{firefox}}.scripts": ["src/service-worker.js"]
+  },
+  "{{firefox}}.browser_specific_settings": {
+    "gecko": {
+      "id": "better-azure-boards@kamilkecki.com",
+      "strict_min_version": "115.0"
+    }
   },
   "options_page": "src/options.html",
   "permissions": ["storage", "scripting"],

@@ -46,6 +46,12 @@ To contribute or modify this extension:
 3. Reload the extension in `chrome://extensions/`
 4. Test your changes thoroughly
 
+### Testing in Firefox
+
+Run `npm run dev:firefox` to launch Firefox with the extension loaded and rebuilt on every change. The start page can be set with `START_URL`, and other launch options (for example the Firefox binary) can go in a `.webextrc` file, see [Browser Startup Configuration](https://vite-plugin-web-extension.aklinker1.io/guide/configure-browser-startup.html).
+
+To load a build manually, run `npm run build:firefox` and add `dist-firefox/manifest.json` at `about:debugging#/runtime/this-firefox` using **Load Temporary Add-on**.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
