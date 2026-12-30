@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:docker": "docker rm -f bab-chromium >/dev/null 2>&1; docker run -d --name bab-chromium --shm-size=1gb -p 3000:3000 -p 3001:3001 -e PUID=1000 -e PGID=1000 -e CHROME_CLI=\"--disable-extensions-except=/ext --load-extension=/ext https://dev.azure.com\" -v bab-chromium-config:/config -v \"$PWD/dist\":/ext:ro lscr.io/linuxserver/chromium:latest >/dev/null && echo 'Chromium: http://localhost:3000 (reload the extension at chrome://extensions after changes)' && NO_LAUNCH=1 WATCH=1 vite build",
+    "dev:docker:stop": "docker rm -f bab-chromium",
     "dev:firefox": "TARGET=firefox vite",
     "build": "vite build",
     "build:firefox": "TARGET=firefox vite build",
-    "test": "node --test"
+    "test": "node --test",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:docker": "npm run build && docker run --rm --ipc=host -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test"
   },
   "repository": {
     "type": "git",
@@ -39,5 +43,8 @@
     "vite": "^5.0.0",
     "vite-plugin-web-extension": "^4.5.1",
     "webextension-polyfill": "^0.12.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

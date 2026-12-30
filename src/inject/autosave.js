@@ -55,6 +55,11 @@ export function activateAutoSave(app) {
     elements.forEach((elem) => {
       elem.classList.add("bab-better-autosave");
 
+      // An editor already in edit mode will not report entering it
+      if (elem.classList.contains("rooster-editor") && elem.classList.contains("edit-mode")) {
+        elem.babInitialHtml = elem.innerHTML;
+      }
+
       if (elem.closest(".work-item-form-discussion")) {
         return;
       }

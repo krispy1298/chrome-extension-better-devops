@@ -1,5 +1,13 @@
 import { logger } from "./logger.js";
 
+// Rooster rewrites an empty editor (e.g. "" vs "<div><br></div>") when it is
+// focused or blurred, which is not a user edit.
+const editorContent = (html) =>
+  html.replace(/<[^>]*>/g, "").trim() === "" &&
+  !/<(img|table|li|a|iframe|video)\b/i.test(html)
+    ? ""
+    : html;
+
 export function setUpMutationObservers(app) {
   app.cardFieldMutationObserver = new MutationObserver((mutations) => {
     // Several class records can share one final state; handle each editor once
@@ -21,11 +29,12 @@ export function setUpMutationObservers(app) {
           }
           continue;
         }
-        const unchanged =
-          target.babInitialHtml !== undefined &&
-          target.babInitialHtml === target.innerHTML;
+        // Without a snapshot the editor was never in edit mode (e.g. only
+        // clicked or focused), so there is nothing to save.
+        const initialHtml = target.babInitialHtml;
         target.babInitialHtml = undefined;
-        if (!unchanged) {
+        if (initialHtml !== undefined &&
+          editorContent(initialHtml) !== editorContent(target.innerHTML)) {
           app.throttledAutoSave();
         }
       } else if (["value", "aria-rowcount"].includes(mutation.attributeName)) {

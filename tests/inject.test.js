@@ -119,11 +119,33 @@ const runEditor = (steps) => {
   return saves;
 };
 
+const runEmptyEditor = () => {
+  let saves = 0;
+  let callback;
+  const source = readFileSync(new URL("../src/inject/observers.js", import.meta.url), "utf8")
+    .replace(/^import .*;\n/gm, "").replace(/^export /gm, "");
+  runInNewContext(`${source}\nsetUpMutationObservers(app);`, {
+    logger: { debug() {} }, app: { throttledAutoSave: () => { saves++; } },
+    MutationObserver: class { constructor(cb) { callback ??= cb; } },
+  });
+  const editor = { innerHTML: "", classList: classList(["rooster-editor"]), closest: () => null };
+  editor.classList.add("edit-mode");
+  callback([{ target: editor, attributeName: "class" }]);
+  editor.innerHTML = "<div><br></div>";
+  editor.classList.remove("edit-mode");
+  callback([{ target: editor, attributeName: "class" }]);
+  return saves;
+};
+
 test("rich text editor auto-saves only when content changed in edit mode", () => {
   const enter = (e) => e.classList.add("edit-mode");
   const leave = (e) => e.classList.remove("edit-mode");
   assert.equal(runEditor([enter, leave]), 0);
   assert.equal(runEditor([enter, (e) => { e.innerHTML = "<p>y</p>"; }, leave]), 1);
+  // Rooster normalizes an empty editor's markup when it is focused
+  assert.equal(runEmptyEditor(), 0);
+  // Only clicking or focusing the editor changes its classes, never edit mode
+  assert.equal(runEditor([(e) => e.classList.add("focused"), (e) => e.classList.remove("focused")]), 0);
 });
 
 test("one batch of class mutations for an untouched editor does not save", () => {

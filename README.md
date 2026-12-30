@@ -52,6 +52,14 @@ Run `npm run dev:firefox` to launch Firefox with the extension loaded and rebuil
 
 To load a build manually, run `npm run build:firefox` and add `dist-firefox/manifest.json` at `about:debugging#/runtime/this-firefox` using **Load Temporary Add-on**.
 
+### Developing in Docker
+
+If a managed browser blocks unknown extensions, run `npm run dev:docker`. It starts Chromium in a container with the extension loaded and rebuilds `dist` on every change. Open http://localhost:3000, log in to Azure DevOps (the login persists in the `bab-chromium-config` volume), and reload the extension at `chrome://extensions` after a rebuild. Run `npm run dev:docker:stop` to remove the container.
+
+### End-to-end tests
+
+`npm run test:e2e` builds the extension and runs Playwright specs from `e2e/` in Chromium with the unpacked extension loaded. Azure DevOps pages are mocked, so no login is needed. `npm run test:e2e:docker` runs the same tests in the Playwright Docker image, which is useful when a managed browser blocks unknown extensions. Firefox is not covered because Playwright can't load Firefox extensions.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
