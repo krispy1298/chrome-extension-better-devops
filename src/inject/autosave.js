@@ -73,6 +73,10 @@ export function activateAutoSave(app) {
       field.classList.add("bab-better-autosave");
       field.addEventListener("focus", () => {
         field.babInitialValue = field.value;
+        logger.debug(
+          "Field focused, storing initial value",
+          field.babInitialValue,
+        );
       });
       field.addEventListener("blur", () => {
         if (
@@ -81,6 +85,11 @@ export function activateAutoSave(app) {
         ) {
           return;
         }
+        logger.debug(
+          "Field value changed, triggering autoSave",
+          field.babInitialValue,
+          field.value,
+        );
         app.throttledAutoSave();
       });
     });
