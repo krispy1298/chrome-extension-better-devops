@@ -11,6 +11,11 @@ const linear = (channel) => {
 };
 const luminance = ([r, g, b]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
 const BLACK = [0, 0, 0];
 const WHITE = [255, 255, 255];
 
@@ -38,7 +43,19 @@ export function buildTheme(palette) {
   const panelToAccent = (t) => tri(mix(c.panel, c.accent, t));
   const toward = dark ? WHITE : BLACK;
   const strong = (color) => (dark ? color : mix(color, BLACK, 0.3));
-  const soft = (color) => tri(mix(c.panel, color, dark ? 0.2 : 0.12));
+  const softRgb = (color) => mix(c.panel, color, dark ? 0.2 : 0.12);
+  const soft = (color) => tri(softRgb(color));
+  // Moves a status colour toward white (dark) or black (light) until it reaches
+  // 4.5:1 against the background it is drawn on.
+  const readable = (color, background) => {
+    for (let t = 0; t <= 1; t += 0.05) {
+      const candidate = mix(color, toward, t);
+      if (contrast(candidate, background) >= 4.5) return candidate;
+    }
+    return toward;
+  };
+  const onSoft = (color) => tri(readable(strong(color), softRgb(color)));
+  const onPanel = (color) => tri(readable(strong(color), c.panel));
   const overlay = dark ? c.accent : c.text;
   const shadow = dark ? c.accent2 : BLACK;
 
@@ -136,25 +153,25 @@ body {
   --focus-pulse-max-color: rgba(var(--bab-focus), .35) !important;
   --focus-pulse-min-color: rgba(var(--bab-focus), .15) !important;
 
-  --status-info-foreground: rgba(${tri(strong(c.info))}, 1) !important;
+  --status-info-foreground: rgba(${onSoft(c.info)}, 1) !important;
   --status-info-background: rgba(${soft(c.info)}, 1) !important;
-  --status-error-foreground: rgba(${tri(strong(c.red))}, 1) !important;
+  --status-error-foreground: rgba(${onSoft(c.red)}, 1) !important;
   --status-error-background: rgba(${soft(c.red)}, 1) !important;
-  --status-error-text: rgba(${tri(strong(c.red))}, 1) !important;
-  --status-error-strong: rgba(${tri(strong(c.red))}, 1) !important;
-  --status-success-foreground: rgba(${tri(strong(c.green))}, 1) !important;
+  --status-error-text: rgba(${onSoft(c.red)}, 1) !important;
+  --status-error-strong: rgba(${onSoft(c.red)}, 1) !important;
+  --status-success-foreground: rgba(${onSoft(c.green)}, 1) !important;
   --status-success-background: rgba(${soft(c.green)}, 1) !important;
-  --status-success-text: rgba(${tri(strong(c.green))}, 1) !important;
+  --status-success-text: rgba(${onSoft(c.green)}, 1) !important;
   --status-warning-icon-foreground: rgba(${tri(strong(c.yellow))}, 1) !important;
-  --status-warning-foreground: rgba(${tri(strong(c.orange))}, 1) !important;
+  --status-warning-foreground: rgba(${onSoft(c.orange)}, 1) !important;
   --status-warning-background: rgba(${soft(c.orange)}, 1) !important;
-  --status-warning-text: rgba(${tri(strong(c.orange))}, 1) !important;
+  --status-warning-text: rgba(${onSoft(c.orange)}, 1) !important;
   --component-status-success: rgba(var(--bab-green), 1) !important;
   --component-status-error: rgba(var(--bab-red), 1) !important;
   --component-status-warning: rgba(var(--bab-orange), 1) !important;
   --component-status-info: rgba(${tri(c.info)}, 1) !important;
   --component-status-neutral: rgba(${panelToText(0.4)}, 1) !important;
-  --build-output-error-color: rgba(${tri(strong(c.red))}, 1) !important;
+  --build-output-error-color: rgba(${onPanel(c.red)}, 1) !important;
   --component-errorBoundary-border-color: rgba(var(--bab-red), 1) !important;
   --component-errorBoundary-background-color: rgba(${soft(c.red)}, 1) !important;
 

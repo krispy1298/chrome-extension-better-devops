@@ -90,9 +90,11 @@ const storeThemeChanges = (values, onSuccess, onFinish = () => {}) => {
 // options page, so two tabs cannot overwrite each other's saves or deletes.
 // compute(latest) returns { values, apply } to store, or null to abort.
 const updateStoredThemes = (compute) => {
+  // Disable the controls before waiting for the lock so edits made while
+  // queued cannot be replaced when the queued operation finally runs.
+  themesBusy = true;
+  updateThemeControls();
   const run = () => new Promise((release) => {
-    themesBusy = true;
-    updateThemeControls();
     const finish = () => {
       themesBusy = false;
       updateThemeControls();

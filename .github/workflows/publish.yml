@@ -66,4 +66,5 @@ jobs:
       - name: Attach images to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" store-assets-output/*.png --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" store-assets-output/*.png --clobber
