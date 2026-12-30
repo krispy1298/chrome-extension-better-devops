@@ -20,11 +20,20 @@ export function autoFollow(app, form) {
     return;
   }
 
-  const button = Array.from(
-    form.querySelectorAll("button[aria-label], button[title]"),
-  ).find((b) =>
-    FOLLOW_LABEL.test(b.getAttribute("aria-label") || b.title || ""),
-  );
+  // The real Follow button has no aria-label or title, only its text
+  const labelOf = (b) =>
+    (b.getAttribute("aria-label") || b.title || b.innerText || "").trim();
+  let button = Array.from(
+    form.querySelectorAll("button[aria-label], button[title], #__bolt-follow"),
+  ).find((b) => FOLLOW_LABEL.test(labelOf(b)));
+
+  // The page header's Follow button can sit outside the form element
+  if (!button && !form.matches?.(".work-item-form-dialog")) {
+    const header = document.getElementById("__bolt-follow");
+    if (header && FOLLOW_LABEL.test(labelOf(header))) {
+      button = header;
+    }
+  }
 
   if (button && !button.disabled) {
     logger.debug("Auto-following work item");

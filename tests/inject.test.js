@@ -31,6 +31,13 @@ test("auto follow clicks only the Follow button when enabled", () => {
   assert.deepEqual([following.clicked, unfollow.clicked, follow.clicked], [0, 0, 1]);
 });
 
+test("auto follow finds a Follow button that only has text", () => {
+  const follow = followButton("", { innerText: " Follow " });
+  const following = followButton("", { innerText: "Following" });
+  runAutoFollow(true, form([following, follow]));
+  assert.deepEqual([following.clicked, follow.clicked], [0, 1]);
+});
+
 test("auto follow does nothing when disabled", () => {
   const follow = followButton("Follow");
   runAutoFollow(false, form([follow]));
