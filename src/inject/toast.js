@@ -12,13 +12,13 @@ export function initToast() {
     toastEl.setAttribute("role", "alert");
     toastEl.setAttribute("aria-live", "assertive");
     toastEl.setAttribute("aria-atomic", "true");
-    toastEl.innerHTML = `
-        <div class="d-flex">
-          <div class="toast-body">
-            ${text}
-          </div>
-        </div>
-      `;
+    const flex = document.createElement("div");
+    flex.className = "d-flex";
+    const body = document.createElement("div");
+    body.className = "toast-body";
+    body.textContent = text;
+    flex.appendChild(body);
+    toastEl.appendChild(flex);
 
     const container = document.createElement("div");
     container.classList.add("bab-toast-container");
