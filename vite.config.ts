@@ -32,8 +32,10 @@ export default defineConfig(({ command }) => ({
       preventAssignment: true,
       values: {
         "process.env.VERSION_NUMBER":
-          process.env.VERSION_NUMBER || process.env.npm_package_version,
-        "process.env.UPDATE_NOTES": markdown(process.env.UPDATE_NOTES || ""),
+          process.env.VERSION_NUMBER || process.env.npm_package_version || "",
+        "process.env.UPDATE_NOTES": String(
+          markdown(process.env.UPDATE_NOTES || ""),
+        ),
       },
     }),
     webExtension({
@@ -42,6 +44,8 @@ export default defineConfig(({ command }) => ({
       additionalInputs: ["src/update.html"],
       watchFilePaths: ["src/**", "manifest.json", "package.json"],
       webExtConfig: {
+        target:
+          process.env.TARGET === "firefox" ? ["firefox-desktop"] : ["chromium"],
         startUrl: process.env.START_URL?.split(",") || [
           "https://dev.azure.com/organization/project/_workitems/recentlyupdated/",
         ],
