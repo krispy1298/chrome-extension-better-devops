@@ -103,12 +103,7 @@ The gallery and the theme count above are generated from the built-in palettes. 
 
 </details>
 
-## 🙌 Contributors
-
-Thanks to everyone who has helped make this better!
-
-<!-- readme: contributors -start -->
-<!-- readme: contributors -end -->
+## 💬 Feedback
 
 Found a bug or have an idea? Pull requests, issues and feature requests are all welcome:
 
