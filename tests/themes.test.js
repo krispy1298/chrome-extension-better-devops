@@ -192,48 +192,40 @@ test("themes can be saved, selected, disabled, and deleted", () => {
   assert.equal(prevented, true);
 });
 
-test("a theme change during startup preserves custom CSS", async () => {
-  let onChanged;
-  let finishLoad;
-  const messages = [];
+const loadCustomCss = (get) => {
+  const handlers = {};
+  const children = [];
+  const root = { append: (element) => children.push(element) };
+  const document = {
+    head: root,
+    documentElement: root,
+    createElement: () => ({ remove() { children.splice(children.indexOf(this), 1); } }),
+  };
   const chrome = {
-    runtime: {
-      sendMessage: async (message) => { messages.push(message); return { ok: true }; },
-    },
+    runtime: {},
     storage: {
-      onChanged: { addListener: (callback) => { onChanged = callback; } },
-      local: { get: (defaults, callback) => { finishLoad = callback; } },
+      onChanged: { addListener: (callback) => { handlers.onChanged = callback; } },
+      local: { get },
     },
   };
   const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
     .replace(/^import .*;\n/gm, "").replace("export function", "function");
-  runInNewContext(`${source}\ninitCustomCss();`, { chrome, browser: chrome, console });
+  runInNewContext(`${source}\ninitCustomCss();`, { chrome, document, console });
+  return { ...handlers, sheets: () => JSON.stringify(children.map((element) => element.textContent)) };
+};
+
+test("a theme change during startup preserves custom CSS", () => {
+  let finishLoad;
+  const { onChanged, sheets } = loadCustomCss((defaults, callback) => { finishLoad = callback; });
   onChanged({ themeCss: { newValue: "new theme" } }, "local");
   finishLoad({ themeCss: "old theme", customCss: "custom rules" });
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["new theme", "custom rules"]));
-  assert.equal(JSON.stringify(messages.at(-1).previousCss), JSON.stringify([]));
+  assert.equal(sheets(), JSON.stringify(["new theme", "custom rules"]));
 });
-test("changing the theme re-inserts theme then custom CSS as separate stylesheets", async () => {
-  let onChanged;
-  const messages = [];
-  const chrome = {
-    runtime: {
-      sendMessage: async (message) => { messages.push(message); return { ok: true }; },
-    },
-    storage: {
-      onChanged: { addListener: (callback) => { onChanged = callback; } },
-      local: { get: (defaults, callback) => callback({ themeCss: "theme", customCss: "@import url(x.css);" }) },
-    },
-  };
-  const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
-    .replace(/^import .*;\n/gm, "").replace("export function", "function");
-  runInNewContext(`${source}\ninitCustomCss();`, { chrome, browser: chrome, console });
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["theme", "@import url(x.css);"]));
+test("changing the theme re-inserts theme then custom CSS as separate stylesheets", () => {
+  const { onChanged, sheets } = loadCustomCss((defaults, callback) =>
+    callback({ themeCss: "theme", customCss: "@import url(x.css);" }));
+  assert.equal(sheets(), JSON.stringify(["theme", "@import url(x.css);"]));
 
   onChanged({ themeCss: { newValue: "next theme" } }, "local");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(JSON.stringify(messages.at(-1).previousCss), JSON.stringify(["theme", "@import url(x.css);"]));
-  assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["next theme", "@import url(x.css);"]));
+  assert.equal(sheets(), JSON.stringify(["next theme", "@import url(x.css);"]));
 });

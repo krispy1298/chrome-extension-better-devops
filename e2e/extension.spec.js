@@ -55,6 +55,19 @@ test("a selected theme is applied to Azure DevOps pages", async ({ context, exte
     .not.toBe("");
 });
 
+test("custom CSS updates an already open Azure DevOps tab without extra permissions", async ({ context, extensionId }) => {
+  const board = await openMockBoard(context);
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/src/options.html`);
+  await options.locator("#customCss").fill("#title { margin-left: 37px; }");
+  await options.locator("#save").click();
+
+  await expect(board.locator("#title")).toHaveCSS("margin-left", "37px");
+  const manifest = await options.evaluate(() => chrome.runtime.getManifest());
+  expect(manifest.permissions).toEqual(["storage"]);
+  expect(manifest.host_permissions).toBeUndefined();
+});
+
 test("clicking a work item number copies it and shows the toast as plain text", async ({ context }) => {
   const board = await openMockBoard(context);
   const id = board.locator(".artifact-link-id");

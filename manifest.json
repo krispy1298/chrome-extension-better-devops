@@ -34,6 +34,5 @@
     }
   },
   "options_page": "src/options.html",
-  "permissions": ["storage", "scripting"],
-  "host_permissions": ["https://*.visualstudio.com/*", "https://dev.azure.com/*"]
+  "permissions": ["storage"]
 }

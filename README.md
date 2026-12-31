@@ -31,7 +31,7 @@ A Chrome extension to enhance your Azure Boards workflow and productivity.
 
 After installation, the extension will be available in your Chrome toolbar. Click the icon to access its features.
 
-To customize Azure DevOps pages, open the extension options, enter your CSS in **Custom CSS**, and click **Save**. Changes apply to open Azure DevOps tabs. The stylesheet is stored locally in the browser; clear the field and save to remove it.
+To customize Azure DevOps pages, open the extension options, enter your CSS in **Custom CSS**, and click **Save**. Changes apply to open Azure DevOps tabs without a reload. The stylesheet is stored locally in the browser; clear the field and save to remove it.
 
 To save a theme, select **New theme...** in the options, enter a name and CSS, and click **Save theme**. Select a saved theme or a built-in theme to apply it, or select **No theme** to turn it off. Theme edits are stored locally, and custom CSS is applied after the selected theme.
 

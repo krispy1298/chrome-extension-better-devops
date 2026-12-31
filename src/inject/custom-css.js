@@ -2,24 +2,23 @@ let appliedStyles = [];
 let customCssChanged = false;
 let themeCssChanged = false;
 let stylesLoaded = false;
-let customCssUpdate = Promise.resolve();
 let customCss = "";
 let themeCss = "";
+const styleElements = [];
 
+// Each entry is its own <style> so a custom @import stays valid, and order
+// matters: the theme goes in first, custom CSS last.
 function updateCustomCss() {
   const styles = [themeCss, customCss].filter(Boolean);
-  customCssUpdate = customCssUpdate.then(async () => {
-    if (styles.join("\0") === appliedStyles.join("\0")) return;
-    const response = await browser.runtime.sendMessage({
-      type: "updateCustomCss",
-      previousCss: appliedStyles,
-      css: styles,
-    });
-    if (response?.error) throw new Error(response.error);
-    appliedStyles = styles;
-  }).catch((error) => {
-    console.error("Could not apply custom CSS:", error);
-  });
+  if (styles.join("\0") === appliedStyles.join("\0")) return;
+  for (const element of styleElements.splice(0)) element.remove();
+  for (const css of styles) {
+    const element = document.createElement("style");
+    element.textContent = css;
+    (document.head || document.documentElement).append(element);
+    styleElements.push(element);
+  }
+  appliedStyles = styles;
 }
 
 export function initCustomCss() {
