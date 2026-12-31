@@ -31,6 +31,12 @@ A Chrome extension to enhance your Azure Boards workflow and productivity.
 
 After installation, the extension will be available in your Chrome toolbar. Click the icon to access its features.
 
+To customize Azure DevOps pages, open the extension options, enter your CSS in **Custom CSS**, and click **Save**. Changes apply to open Azure DevOps tabs. The stylesheet is stored locally in the browser; clear the field and save to remove it.
+
+To save a theme, select **New theme...** in the options, enter a name and CSS, and click **Save theme**. Select a saved theme or a built-in theme to apply it, or select **No theme** to turn it off. Theme edits are stored locally, and custom CSS is applied after the selected theme.
+
+Some built-in themes use colour palettes inspired by open-source themes (Dracula, Nord, Solarized, Tokyo Night, GitHub Dark and Gruvbox). This extension is not affiliated with or endorsed by their authors, GitHub, Microsoft or any brand or franchise the other themes may evoke.
+
 ## Development
 
 To contribute or modify this extension:
@@ -39,6 +45,20 @@ To contribute or modify this extension:
 2. Run `npm run build`
 3. Reload the extension in `chrome://extensions/`
 4. Test your changes thoroughly
+
+### Testing in Firefox
+
+Run `npm run dev:firefox` to launch Firefox with the extension loaded and rebuilt on every change. The start page can be set with `START_URL`, and other launch options (for example the Firefox binary) can go in a `.webextrc` file, see [Browser Startup Configuration](https://vite-plugin-web-extension.aklinker1.io/guide/configure-browser-startup.html).
+
+To load a build manually, run `npm run build:firefox` and add `dist-firefox/manifest.json` at `about:debugging#/runtime/this-firefox` using **Load Temporary Add-on**.
+
+### Developing in Docker
+
+If a managed browser blocks unknown extensions, run `npm run dev:docker`. It starts Chromium in a container with the extension loaded and rebuilds `dist` on every change. Open http://localhost:3000, log in to Azure DevOps (the login persists in the `bab-chromium-config` volume), and reload the extension at `chrome://extensions` after a rebuild. Run `npm run dev:docker:stop` to remove the container.
+
+### End-to-end tests
+
+`npm run test:e2e` builds the extension and runs Playwright specs from `e2e/` in Chromium with the unpacked extension loaded. Azure DevOps pages are mocked, so no login is needed. `npm run test:e2e:docker` runs the same tests in the Playwright Docker image, which is useful when a managed browser blocks unknown extensions. Firefox is not covered because Playwright can't load Firefox extensions.
 
 ## Contributing
 

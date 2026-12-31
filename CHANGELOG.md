@@ -5,6 +5,24 @@ All notable changes to the Better Azure Boards Chrome Extension will be document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- Added an opt-in "auto follow" option that follows a work item when you edit or comment on it (#9)
+- Added a Custom CSS option to restyle Azure DevOps pages, applied to open tabs
+- Added saved themes: create, edit and delete your own, or pick from the built-in themes (DevOps 2077, Dracula, Nord, Solarized, Tokyo Night, GitHub Dark, Gruvbox and the Terminal Green, Cyan, Magenta and Grey themes)
+- Added tests for auto-save change detection and auto follow
+
+### Changed
+
+- Requires Chrome 148 or later (uses the built-in `browser` API, so `webextension-polyfill` is no longer bundled)
+- Reorganized the source into modules (`src/inject/` for content-script features, `src/themes/` for themes)
+
+### Fixed
+
+- Auto-save no longer saves when a field was opened but not changed, avoiding empty entries in the work item history (#8)
+
 ## [1.1.6] - 2026-12-21
 
 ### Fixed

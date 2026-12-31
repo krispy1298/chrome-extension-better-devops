@@ -1,7 +1,8 @@
 {
   "name": "Better Azure Boards",
-  "version": "1.1.6",
+  "version": "1.2.0",
   "manifest_version": 3,
+  "{{chrome}}.minimum_chrome_version": "148",
   "description": "A Chrome Extension to have a better experience in Azure Boards",
   "icons": {
     "16": "icon/icon-16.png",
@@ -11,7 +12,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://*.visualstudio.com/*"],
+      "matches": ["https://*.visualstudio.com/*", "https://dev.azure.com/*"],
       "css": ["src/inject.scss"],
       "js": ["src/inject.js"]
     }
@@ -24,8 +25,15 @@
   },
   "background": {
     "{{chrome}}.service_worker": "src/service-worker.js",
-    "{{firefox}}.service_worker": "src/service-worker.js"
+    "{{firefox}}.scripts": ["src/service-worker.js"]
+  },
+  "{{firefox}}.browser_specific_settings": {
+    "gecko": {
+      "id": "better-azure-boards@kamilkecki.com",
+      "strict_min_version": "115.0"
+    }
   },
   "options_page": "src/options.html",
-  "permissions": ["storage"]
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://*.visualstudio.com/*", "https://dev.azure.com/*"]
 }

@@ -33,3 +33,6 @@ dist-ssr
 .webextrc
 .webextrc.*
 better-azure-boards.zip
+dist-firefox
+test-results
+playwright-report

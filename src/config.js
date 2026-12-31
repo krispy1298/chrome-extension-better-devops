@@ -7,6 +7,10 @@ const toggles = [
   "moreProminentStateOnCards",
   "copyNumberToClipboard",
   "embedFigma",
+  "autoFollow",
 ];
 
-export { toggles };
+// Toggles not listed here default to enabled
+const toggleDefaults = { autoFollow: false };
+
+export { toggles, toggleDefaults };
