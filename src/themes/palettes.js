@@ -1,3 +1,10 @@
+const terminalExtra = `
+:where(body, body *):not(.fabric-icon, .bolt-icon, .ms-Icon, [class*="icon"], [class*="Icon"], i) {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace !important;
+}
+body { text-shadow: 0 0 3px rgba(var(--bab-accent), .35); }
+`;
+
 export const palettes = [
   {
     id: "builtin-dracula",
@@ -82,12 +89,31 @@ a { text-decoration: underline; }
     bg: "#000000", deep: "#010a03", panel: "#020f05", raised: "#03170a", line: "#0f5a24",
     text: "#b6ffc4", accent: "#00ff41", accent2: "#00b32c",
     red: "#ff3b3b", green: "#00ff41", orange: "#ffb000", yellow: "#d7ff3a",
-    extra: `
-:where(body, body *):not(.fabric-icon, .bolt-icon, .ms-Icon, [class*="icon"], [class*="Icon"], i) {
-  font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace !important;
-}
-body { text-shadow: 0 0 3px rgba(var(--bab-accent), .35); }
-`,
+    extra: terminalExtra,
+  },
+  {
+    id: "builtin-terminal-cyan",
+    name: "Terminal Cyan",
+    bg: "#000000", deep: "#010a0a", panel: "#020f10", raised: "#031719", line: "#0f545a",
+    text: "#bdf7ff", accent: "#00e5ff", accent2: "#00a8b8",
+    red: "#ff3b3b", green: "#3dff9a", orange: "#ffb000", yellow: "#f0ff3a",
+    extra: terminalExtra,
+  },
+  {
+    id: "builtin-terminal-magenta",
+    name: "Terminal Magenta",
+    bg: "#000000", deep: "#0a010a", panel: "#100210", raised: "#190319", line: "#5a0f5a",
+    text: "#ffc4ff", accent: "#ff2bff", accent2: "#b300b3",
+    red: "#ff4040", green: "#3dff7a", orange: "#ffb000", yellow: "#f5ff3a",
+    extra: terminalExtra,
+  },
+  {
+    id: "builtin-terminal-grey",
+    name: "Terminal Grey",
+    bg: "#0a0a0a", deep: "#050505", panel: "#121212", raised: "#1c1c1c", line: "#4a4a4a",
+    text: "#d0d0d0", accent: "#e0e0e0", accent2: "#9a9a9a",
+    red: "#ff4d4d", green: "#5cff7a", orange: "#ffb000", yellow: "#f0f04a",
+    extra: terminalExtra,
   },
   {
     id: "builtin-synthwave",

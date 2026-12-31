@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added an opt-in "auto follow" option that follows a work item when you edit or comment on it (#9)
 - Added a Custom CSS option to restyle Azure DevOps pages, applied to open tabs
-- Added saved themes: create, edit and delete your own, or pick from the built-in themes (DevOps 2077, Dracula, Nord, Solarized, Tokyo Night, GitHub Dark and Gruvbox)
+- Added saved themes: create, edit and delete your own, or pick from the built-in themes (DevOps 2077, Dracula, Nord, Solarized, Tokyo Night, GitHub Dark, Gruvbox and the Terminal Green, Cyan, Magenta and Grey themes)
 - Added tests for auto-save change detection and auto follow
 
 ### Changed
