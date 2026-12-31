@@ -108,6 +108,19 @@ The gallery and the theme count above are generated from the built-in palettes. 
 Thanks to everyone who has helped make this better!
 
 <!-- readme: contributors -start -->
+<table>
+	<tbody>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/krispy1298">
+                    <img src="https://avatars.githubusercontent.com/u/5984567?v=4" width="100;" alt="krispy1298"/>
+                    <br />
+                    <sub><b>Kamil Kecki</b></sub>
+                </a>
+            </td>
+		</tr>
+	<tbody>
+</table>
 <!-- readme: contributors -end -->
 
 Found a bug or have an idea? Pull requests, issues and feature requests are all welcome:
