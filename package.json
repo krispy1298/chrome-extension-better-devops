@@ -3,6 +3,9 @@
   "description": "A Chrome Extension to have a better experience in MS DevOps",
   "version": "1.2.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "dev:docker": "npm run build && docker rm -f bab-chromium >/dev/null 2>&1; docker run -d --name bab-chromium --shm-size=1gb -p 127.0.0.1:3000:3000 -p 127.0.0.1:3001:3001 -e PUID=1000 -e PGID=1000 -e CHROME_CLI=\"--disable-extensions-except=/ext --load-extension=/ext https://dev.azure.com\" -v bab-chromium-config:/config -v \"$PWD/dist\":/ext:ro lscr.io/linuxserver/chromium:latest >/dev/null && echo 'Chromium: http://localhost:3000 (reload the extension at chrome://extensions after changes)' && NO_LAUNCH=1 WATCH=1 vite build",
