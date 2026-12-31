@@ -1,5 +1,3 @@
-import browser from "webextension-polyfill";
-
 browser.runtime.onInstalled.addListener((details) => {
   if (details.reason === "update") {
     browser.tabs.create({ url: browser.runtime.getURL("src/update.html") });
@@ -14,10 +12,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // order matters: the theme goes in first, custom CSS last.
   (async () => {
     for (const css of message.previousCss) {
-      await chrome.scripting.removeCSS({ target, css });
+      await browser.scripting.removeCSS({ target, css });
     }
     for (const css of message.css) {
-      await chrome.scripting.insertCSS({ target, css });
+      await browser.scripting.insertCSS({ target, css });
     }
   })().then(() => sendResponse({ ok: true }), (error) => {
     sendResponse({ error: error.message });

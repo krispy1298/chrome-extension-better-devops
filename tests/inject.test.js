@@ -126,7 +126,7 @@ const runEditor = (steps) => {
   return saves;
 };
 
-const runEmptyEditor = () => {
+const runEmptyEditor = (finalHtml = "<div><br></div>") => {
   let saves = 0;
   let callback;
   const source = readFileSync(new URL("../src/inject/observers.js", import.meta.url), "utf8")
@@ -138,7 +138,7 @@ const runEmptyEditor = () => {
   const editor = { innerHTML: "", classList: classList(["rooster-editor"]), closest: () => null };
   editor.classList.add("edit-mode");
   callback([{ target: editor, attributeName: "class" }]);
-  editor.innerHTML = "<div><br></div>";
+  editor.innerHTML = finalHtml;
   editor.classList.remove("edit-mode");
   callback([{ target: editor, attributeName: "class" }]);
   return saves;
@@ -151,6 +151,7 @@ test("rich text editor auto-saves only when content changed in edit mode", () =>
   assert.equal(runEditor([enter, (e) => { e.innerHTML = "<p>y</p>"; }, leave]), 1);
   // Rooster normalizes an empty editor's markup when it is focused
   assert.equal(runEmptyEditor(), 0);
+  assert.equal(runEmptyEditor("<hr>"), 1);
   // Only clicking or focusing the editor changes its classes, never edit mode
   assert.equal(runEditor([(e) => e.classList.add("focused"), (e) => e.classList.remove("focused")]), 0);
 });

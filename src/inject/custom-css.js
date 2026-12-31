@@ -10,7 +10,7 @@ function updateCustomCss() {
   const styles = [themeCss, customCss].filter(Boolean);
   customCssUpdate = customCssUpdate.then(async () => {
     if (styles.join("\0") === appliedStyles.join("\0")) return;
-    const response = await chrome.runtime.sendMessage({
+    const response = await browser.runtime.sendMessage({
       type: "updateCustomCss",
       previousCss: appliedStyles,
       css: styles,

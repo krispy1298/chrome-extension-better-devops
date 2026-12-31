@@ -2,6 +2,7 @@
   "name": "Better Azure Boards",
   "version": "1.2.0",
   "manifest_version": 3,
+  "{{chrome}}.minimum_chrome_version": "148",
   "description": "A Chrome Extension to have a better experience in Azure Boards",
   "icons": {
     "16": "icon/icon-16.png",

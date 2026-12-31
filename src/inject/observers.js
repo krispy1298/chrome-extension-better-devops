@@ -4,7 +4,7 @@ import { logger } from "./logger.js";
 // focused or blurred, which is not a user edit.
 const editorContent = (html) =>
   html.replace(/<[^>]*>/g, "").trim() === "" &&
-  !/<(img|table|li|a|iframe|video)\b/i.test(html)
+  !/<(img|table|li|a|iframe|video|hr)\b/i.test(html)
     ? ""
     : html;
 

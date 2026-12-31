@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Requires Chrome 148 or later (uses the built-in `browser` API, so `webextension-polyfill` is no longer bundled)
 - Reorganized the source into modules (`src/inject/` for content-script features, `src/themes/` for themes)
 
 ### Fixed

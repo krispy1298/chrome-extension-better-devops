@@ -206,8 +206,8 @@ test("a theme change during startup preserves custom CSS", async () => {
     },
   };
   const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
-    .replace("export function", "function");
-  runInNewContext(`${source}\ninitCustomCss();`, { chrome, console });
+    .replace(/^import .*;\n/gm, "").replace("export function", "function");
+  runInNewContext(`${source}\ninitCustomCss();`, { chrome, browser: chrome, console });
   onChanged({ themeCss: { newValue: "new theme" } }, "local");
   finishLoad({ themeCss: "old theme", customCss: "custom rules" });
   await new Promise((resolve) => setImmediate(resolve));
@@ -227,8 +227,8 @@ test("changing the theme re-inserts theme then custom CSS as separate stylesheet
     },
   };
   const source = readFileSync(new URL("../src/inject/custom-css.js", import.meta.url), "utf8")
-    .replace("export function", "function");
-  runInNewContext(`${source}\ninitCustomCss();`, { chrome, console });
+    .replace(/^import .*;\n/gm, "").replace("export function", "function");
+  runInNewContext(`${source}\ninitCustomCss();`, { chrome, browser: chrome, console });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(JSON.stringify(messages.at(-1).css), JSON.stringify(["theme", "@import url(x.css);"]));
 
